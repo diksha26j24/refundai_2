@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/refund_category.dart';
+import '../services/local_store.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_card.dart';
 import '../widgets/app_section_header.dart';
 
-class TopicDetailScreen extends StatelessWidget {
+class TopicDetailScreen extends StatefulWidget {
   const TopicDetailScreen({
     super.key,
     required this.category,
@@ -16,7 +17,51 @@ class TopicDetailScreen extends StatelessWidget {
   final RefundCategory category;
   final int topicIndex;
 
+  @override
+  State<TopicDetailScreen> createState() => _TopicDetailScreenState();
+}
+
+class _TopicDetailScreenState extends State<TopicDetailScreen> {
+  bool _bookmarked = false;
+  bool _bookmarkLoading = true;
+
+  RefundCategory get category => widget.category;
+  int get topicIndex => widget.topicIndex;
   RefundTopic get topic => category.topics[topicIndex];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBookmark();
+  }
+
+  Future<void> _loadBookmark() async {
+    final bookmarked = await LocalStore.isTopicBookmarked(topic.id);
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _bookmarked = bookmarked;
+      _bookmarkLoading = false;
+    });
+  }
+
+  Future<void> _toggleBookmark() async {
+    final bookmarked = await LocalStore.toggleBookmark(topic.id);
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _bookmarked = bookmarked;
+    });
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(bookmarked ? 'Topic bookmarked' : 'Bookmark removed'),
+        ),
+      );
+  }
 
   void _openTopic(BuildContext context, int index) {
     Navigator.of(context).pushReplacement(
@@ -43,6 +88,18 @@ class TopicDetailScreen extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
+        actions: [
+          IconButton(
+            key: const ValueKey('bookmark-toggle'),
+            tooltip: _bookmarked ? 'Remove bookmark' : 'Bookmark topic',
+            onPressed: _bookmarkLoading ? null : _toggleBookmark,
+            icon: Icon(
+              _bookmarked
+                  ? Icons.bookmark_rounded
+                  : Icons.bookmark_border_rounded,
+            ),
+          ),
+        ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(

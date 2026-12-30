@@ -7,6 +7,7 @@ import '../models/app_user.dart';
 abstract final class LocalStore {
   static const String _sessionEmailKey = 'session_email';
   static const String _usersKey = 'demo_users';
+  static const String _bookmarksKey = 'bookmarked_topics';
 
   static Future<String?> getSessionEmail() async {
     final prefs = await SharedPreferences.getInstance();
@@ -73,5 +74,63 @@ abstract final class LocalStore {
       _usersKey,
       jsonEncode(users.map((item) => item.toJson()).toList()),
     );
+  }
+
+  static Future<List<String>> getBookmarkedTopicIds() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_bookmarksKey);
+    if (raw == null || raw.trim().isEmpty) {
+      return [];
+    }
+
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) {
+        return [];
+      }
+      final seen = <String>{};
+      return decoded
+          .whereType<String>()
+          .map((id) => id.trim())
+          .where((id) => id.isNotEmpty && seen.add(id))
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  static Future<void> _saveBookmarkedTopicIds(List<String> ids) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_bookmarksKey, jsonEncode(ids));
+  }
+
+  static Future<bool> isTopicBookmarked(String topicId) async {
+    final ids = await getBookmarkedTopicIds();
+    return ids.contains(topicId.trim());
+  }
+
+  static Future<bool> toggleBookmark(String topicId) async {
+    final id = topicId.trim();
+    if (id.isEmpty) {
+      return false;
+    }
+    final ids = await getBookmarkedTopicIds();
+    final wasBookmarked = ids.remove(id);
+    if (!wasBookmarked) {
+      ids.insert(0, id);
+    }
+    await _saveBookmarkedTopicIds(ids);
+    return !wasBookmarked;
+  }
+
+  static Future<void> removeBookmark(String topicId) async {
+    final id = topicId.trim();
+    if (id.isEmpty) {
+      return;
+    }
+    final ids = await getBookmarkedTopicIds();
+    if (ids.remove(id)) {
+      await _saveBookmarkedTopicIds(ids);
+    }
   }
 }
