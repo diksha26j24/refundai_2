@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [ed76126] - 2026-12-30 18:20:17 IST
+
+- **Progression**: `5115201` --> `0097add` --> `ed76126`
+- **Old Commit Hash**: `5115201` (changelog commit: `0097add`)
+- **New Commit Hash**: `ed76126`
+- **Timestamp (IST)**: `2026-12-30 18:20:17 IST`
+- **Commit Message**: `feat: add profile settings and editable local account`
+
+### Progression Summary
+Added editable local profile for name and email with validation, duplicate checks, session sync, and new login email support.
+Added app-wide theme mode, text size, and confirm-before-logout preferences persisted locally.
+Added an Application information screen and expanded Profile with settings and logout confirmation.
+Added profile and settings tests for persistence, restart recovery, login with the updated email, app info, preferences, and logout.
+
+### Keylogger Report
+Only the labelled synthetic sample log is tracked; no real keystroke data was added.
+Real local keylogger logs remain ignored and were not read or committed.
+No keylogger source was executed or compiled for this commit.
+
+---
+
 ## [5115201] - 2026-12-30 15:42:15 IST
 
 - **Progression**: `403f8d7` --> `728704b` --> `5115201`
