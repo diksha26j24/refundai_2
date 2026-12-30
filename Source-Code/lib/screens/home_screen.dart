@@ -1,16 +1,45 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/app_user.dart';
 import '../routes/app_routes.dart';
 import '../services/local_store.dart';
-import '../theme/app_spacing.dart';
-import '../widgets/app_card.dart';
+import 'dashboard_tab.dart';
+import 'learn_tab.dart';
+import 'profile_tab.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
-  Future<void> _logout(BuildContext context) async {
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _selectedIndex = 0;
+  AppUser? _user;
+  String? _sessionEmail;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProfile();
+  }
+
+  Future<void> _loadProfile() async {
+    final email = await LocalStore.getSessionEmail();
+    final user = email == null ? null : await LocalStore.findUserByEmail(email);
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _sessionEmail = email;
+      _user = user;
+    });
+  }
+
+  Future<void> _logout() async {
     await LocalStore.clearSession();
-    if (!context.mounted) {
+    if (!mounted) {
       return;
     }
     Navigator.of(context).pushNamedAndRemoveUntil(
@@ -21,63 +50,57 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Refundia'),
         actions: [
           IconButton(
             tooltip: 'Logout',
-            onPressed: () => _logout(context),
+            onPressed: _logout,
             icon: const Icon(Icons.logout),
           ),
         ],
       ),
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: AppSpacing.screenPadding,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
-              child: AppCard(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(AppSpacing.md),
-                      decoration: BoxDecoration(
-                        color: colors.primaryContainer,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.receipt_long,
-                        size: AppSizes.iconLg + 12,
-                        color: colors.onPrimaryContainer,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(
-                      'Refundia',
-                      textAlign: TextAlign.center,
-                      style: textTheme.headlineMedium,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      'Offline Refund Awareness & Education',
-                      textAlign: TextAlign.center,
-                      style: textTheme.bodyLarge?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+        child: IndexedStack(
+          index: _selectedIndex,
+          children: [
+            DashboardTab(
+              user: _user,
+              sessionEmail: _sessionEmail,
+              onOpenLearn: () => setState(() => _selectedIndex = 1),
             ),
-          ),
+            const LearnTab(),
+            ProfileTab(
+              user: _user,
+              sessionEmail: _sessionEmail,
+              onLogout: _logout,
+            ),
+          ],
         ),
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (index) {
+          setState(() => _selectedIndex = index);
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home_rounded),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.menu_book_outlined),
+            selectedIcon: Icon(Icons.menu_book_rounded),
+            label: 'Learn',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline_rounded),
+            selectedIcon: Icon(Icons.person_rounded),
+            label: 'Profile',
+          ),
+        ],
       ),
     );
   }
