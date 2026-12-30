@@ -7,6 +7,7 @@ import '../utils/user_display.dart';
 import '../widgets/app_card.dart';
 import '../widgets/app_section_header.dart';
 import 'feature_detail_screen.dart';
+import 'quick_reference_screen.dart';
 
 class DashboardTab extends StatelessWidget {
   const DashboardTab({
@@ -63,6 +64,21 @@ class DashboardTab extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
+              const AppSectionHeader(
+                title: 'Quick reference',
+                subtitle: 'Short offline reminders for common refund problems',
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              _QuickReferenceCard(
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const QuickReferenceScreen(),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: AppSpacing.lg),
               AppSectionHeader(
                 title: 'Explore refund guides',
                 subtitle: 'Short, practical topics to build your awareness',
@@ -100,6 +116,76 @@ class DashboardTab extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _QuickReferenceCard extends StatelessWidget {
+  const _QuickReferenceCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return AppCard(
+      key: const ValueKey('dashboard-quick-reference'),
+      onTap: onTap,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.sm + 2),
+            decoration: BoxDecoration(
+              color: colors.primaryContainer,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+            ),
+            child: Icon(
+              Icons.bolt_rounded,
+              size: AppSizes.iconMd,
+              color: colors.onPrimaryContainer,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Refund awareness quick reference',
+                  style: textTheme.titleMedium,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  'Open short reference cards and reminders offline.',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: [
+                    Text(
+                      'Open quick reference',
+                      style: textTheme.labelMedium?.copyWith(
+                        color: colors.primary,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Icon(
+                      Icons.arrow_forward_rounded,
+                      size: AppSizes.iconSm,
+                      color: colors.primary,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

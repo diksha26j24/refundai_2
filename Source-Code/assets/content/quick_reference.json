@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "cards": [
+    {
+      "id": "keep-proof",
+      "title": "Keep your proof",
+      "explanation": "Save the invoice, order ID, payment receipt, and delivery details before you raise a complaint.",
+      "remember": "One folder with your invoice, order ID, and a short timeline makes support faster.",
+      "icon": "receipt_long_rounded",
+      "color": "blue"
+    },
+    {
+      "id": "check-return-window",
+      "title": "Check the return window",
+      "explanation": "Return deadlines usually count from delivery, not from the order date.",
+      "remember": "Raise the return request inside the window and save the confirmation.",
+      "icon": "calendar_month_rounded",
+      "color": "blue"
+    },
+    {
+      "id": "use-official-channels",
+      "title": "Use official channels",
+      "explanation": "Open the provider's official app, website, or support number instead of links in unexpected messages.",
+      "remember": "Type the website address yourself or use the support number printed on your invoice.",
+      "icon": "verified_user_rounded",
+      "color": "teal"
+    },
+    {
+      "id": "never-share-otp",
+      "title": "Never share an OTP",
+      "explanation": "A genuine refund never needs your OTP, PIN, password, or card CVV.",
+      "remember": "If someone asks for a code to release a refund, end the conversation.",
+      "icon": "lock_rounded",
+      "color": "red"
+    },
+    {
+      "id": "no-release-fee",
+      "title": "Never pay a release fee",
+      "explanation": "Real refunds do not require an advance processing fee, tax, or deposit.",
+      "remember": "Any request to pay money to unlock a refund is a scam pattern.",
+      "icon": "money_off_rounded",
+      "color": "red"
+    },
+    {
+      "id": "track-refund-timeline",
+      "title": "Track the refund timeline",
+      "explanation": "Ask for the refund transaction or reference number and the date it was sent.",
+      "remember": "A refund is complete only when the money appears in your account.",
+      "icon": "schedule_rounded",
+      "color": "amber"
+    },
+    {
+      "id": "save-cancellation-proof",
+      "title": "Save cancellation proof",
+      "explanation": "A cancellation is safer when you have an official confirmation with the date and time.",
+      "remember": "Screenshot the final confirmation and keep the ticket or reference number.",
+      "icon": "task_alt_rounded",
+      "color": "amber"
+    },
+    {
+      "id": "dispute-wrong-charges",
+      "title": "Dispute wrong charges",
+      "explanation": "Match the charge to your invoice and payment receipt, then raise a written dispute.",
+      "remember": "Never share your PIN, CVV, OTP, or full password while disputing a charge.",
+      "icon": "fact_check_rounded",
+      "color": "teal"
+    }
+  ]
+}

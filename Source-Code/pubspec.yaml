@@ -57,6 +57,7 @@ flutter:
   assets:
     - assets/content/refund_awareness.json
     - assets/content/quiz_questions.json
+    - assets/content/quick_reference.json
 
   # To add assets to your application, add an assets section, like this:
   # assets:
