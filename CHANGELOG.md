@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [5115201] - 2026-12-30 15:42:15 IST
+
+- **Progression**: `403f8d7` --> `728704b` --> `5115201`
+- **Old Commit Hash**: `403f8d7` (changelog commit: `728704b`)
+- **New Commit Hash**: `5115201`
+- **Timestamp (IST)**: `2026-12-30 15:42:15 IST`
+- **Commit Message**: `feat: track learning progress and quiz history`
+
+### Progression Summary
+Added local completed-topic tracking and toggle controls on topic detail screens.
+Added persisted quiz history while keeping the latest result and migrating the previous saved result.
+Expanded Profile with a learning progress overview, completed topics list, and quiz scores and history.
+Added progress tests covering persistence, malformed data, completion toggles, restart recovery, and score display.
+
+### Keylogger Report
+Only the labelled synthetic sample log is tracked; no real keystroke data was added.
+Real local keylogger logs remain ignored and were not read or committed.
+No keylogger source was executed or compiled for this commit.
+
+---
+
 ## [403f8d7] - 2026-12-30 15:27:35 IST
 
 - **Progression**: `97af72f` --> `a4472ba` --> `403f8d7`
