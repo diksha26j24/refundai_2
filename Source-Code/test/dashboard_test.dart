@@ -81,8 +81,10 @@ void main() {
     expect(find.text('Online Shopping'), findsWidgets);
     expect(find.text('Return window basics'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Return window basics'));
-    await tester.tap(find.text('Return window basics'));
+    final firstTopic = find.byKey(const ValueKey('topic-return-window-basics'));
+    await tester.ensureVisible(firstTopic);
+    await tester.pumpAndSettle();
+    await tester.tap(firstTopic);
     await tester.pumpAndSettle();
     expect(find.text('Key points'), findsOneWidget);
 

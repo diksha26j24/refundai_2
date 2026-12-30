@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/refund_category.dart';
 import '../services/content_repository.dart';
+import '../services/content_search.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_card.dart';
 import '../widgets/app_section_header.dart';
+import '../widgets/app_text_field.dart';
 import 'topic_detail_screen.dart';
 
 class LearnTab extends StatefulWidget {
@@ -17,8 +19,10 @@ class LearnTab extends StatefulWidget {
 
 class _LearnTabState extends State<LearnTab> {
   final ContentRepository _repository = const ContentRepository();
+  final TextEditingController _searchController = TextEditingController();
   late Future<List<RefundCategory>> _categoriesFuture;
   String? _selectedCategoryId;
+  String _query = '';
 
   @override
   void initState() {
@@ -26,9 +30,22 @@ class _LearnTabState extends State<LearnTab> {
     _categoriesFuture = _repository.loadCategories();
   }
 
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   void _reload() {
     setState(() {
       _categoriesFuture = _repository.loadCategories();
+    });
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+    setState(() {
+      _query = '';
     });
   }
 
@@ -68,6 +85,11 @@ class _LearnTabState extends State<LearnTab> {
           (category) => category.id == _selectedCategoryId,
           orElse: () => categories.first,
         );
+        final trimmedQuery = _query.trim();
+        final hasQuery = trimmedQuery.isNotEmpty;
+        final results = hasQuery
+            ? ContentSearch.search(categories, trimmedQuery)
+            : const <RefundSearchResult>[];
 
         return ListView(
           padding: AppSpacing.screenPadding,
@@ -81,65 +103,105 @@ class _LearnTabState extends State<LearnTab> {
                     Text('Refund awareness', style: textTheme.headlineSmall),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      'Choose a category, then open a topic. All content is stored locally on your device.',
+                      'Search or choose a category to open an offline topic. All content is stored locally on your device.',
                       style: textTheme.bodyMedium?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.lg),
-                    AppSectionHeader(
-                      title: 'Categories',
-                      subtitle: '${categories.length} categories with offline topics',
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final columns = constraints.maxWidth >= 560 ? 4 : 2;
-                        return GridView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: categories.length,
-                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: columns,
-                            crossAxisSpacing: AppSpacing.sm + 2,
-                            mainAxisSpacing: AppSpacing.sm + 2,
-                            mainAxisExtent: 148,
-                          ),
-                          itemBuilder: (context, index) {
-                            final category = categories[index];
-                            return _CategoryCard(
-                              category: category,
-                              selected: category.id == selectedCategory.id,
-                              onTap: () {
-                                setState(() {
-                                  _selectedCategoryId = category.id;
-                                });
-                              },
-                            );
-                          },
-                        );
+                    const SizedBox(height: AppSpacing.md),
+                    AppTextField(
+                      key: const ValueKey('learn-search-field'),
+                      controller: _searchController,
+                      hint: 'Search refund topics, tips, and scams',
+                      prefixIcon: Icons.search_rounded,
+                      suffixIcon: hasQuery
+                          ? IconButton(
+                              tooltip: 'Clear search',
+                              onPressed: _clearSearch,
+                              icon: const Icon(Icons.close_rounded),
+                            )
+                          : null,
+                      textInputAction: TextInputAction.search,
+                      onChanged: (value) {
+                        setState(() {
+                          _query = value;
+                        });
                       },
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    AppSectionHeader(
-                      title: selectedCategory.title,
-                      subtitle: selectedCategory.description,
-                      trailing: Text(
-                        '${selectedCategory.topics.length} topics',
-                        style: textTheme.labelMedium?.copyWith(
-                          color: colors.primary,
+                    if (hasQuery) ...[
+                      if (results.isEmpty)
+                        _NoSearchResults(
+                          query: trimmedQuery,
+                          onClear: _clearSearch,
+                        )
+                      else ...[
+                        AppSectionHeader(
+                          title: 'Search results',
+                          subtitle: '${results.length} matching topics for "$trimmedQuery"',
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        for (var index = 0; index < results.length; index++) ...[
+                          _SearchResultCard(result: results[index]),
+                          if (index < results.length - 1)
+                            const SizedBox(height: AppSpacing.sm + 4),
+                        ],
+                      ],
+                    ] else ...[
+                      AppSectionHeader(
+                        title: 'Categories',
+                        subtitle: '${categories.length} categories with offline topics',
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final columns = constraints.maxWidth >= 560 ? 4 : 2;
+                          return GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: categories.length,
+                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: columns,
+                              crossAxisSpacing: AppSpacing.sm + 2,
+                              mainAxisSpacing: AppSpacing.sm + 2,
+                              mainAxisExtent: 148,
+                            ),
+                            itemBuilder: (context, index) {
+                              final category = categories[index];
+                              return _CategoryCard(
+                                category: category,
+                                selected: category.id == selectedCategory.id,
+                                onTap: () {
+                                  setState(() {
+                                    _selectedCategoryId = category.id;
+                                  });
+                                },
+                              );
+                            },
+                          );
+                        },
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      AppSectionHeader(
+                        title: selectedCategory.title,
+                        subtitle: selectedCategory.description,
+                        trailing: Text(
+                          '${selectedCategory.topics.length} topics',
+                          style: textTheme.labelMedium?.copyWith(
+                            color: colors.primary,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    for (var index = 0; index < selectedCategory.topics.length; index++) ...[
-                      _TopicCard(
-                        category: selectedCategory,
-                        topic: selectedCategory.topics[index],
-                        topicIndex: index,
-                      ),
-                      if (index < selectedCategory.topics.length - 1)
-                        const SizedBox(height: AppSpacing.sm + 4),
+                      const SizedBox(height: AppSpacing.sm),
+                      for (var index = 0; index < selectedCategory.topics.length; index++) ...[
+                        _TopicCard(
+                          category: selectedCategory,
+                          topic: selectedCategory.topics[index],
+                          topicIndex: index,
+                        ),
+                        if (index < selectedCategory.topics.length - 1)
+                          const SizedBox(height: AppSpacing.sm + 4),
+                      ],
                     ],
                   ],
                 ),
@@ -321,6 +383,173 @@ class _TopicCard extends StatelessWidget {
               Icons.chevron_right_rounded,
               color: colors.onSurfaceVariant,
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SearchResultCard extends StatelessWidget {
+  const _SearchResultCard({required this.result});
+
+  final RefundSearchResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final category = result.category;
+    final topic = result.topic;
+
+    return AppCard(
+      key: ValueKey('search-result-${topic.id}'),
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => TopicDetailScreen(
+              category: category,
+              topicIndex: result.topicIndex,
+            ),
+          ),
+        );
+      },
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.sm + 2),
+            decoration: BoxDecoration(
+              color: category.accentColor.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(AppRadius.md),
+            ),
+            child: Icon(
+              category.icon,
+              size: AppSizes.iconMd,
+              color: category.accentColor,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  category.title.toUpperCase(),
+                  style: textTheme.labelSmall?.copyWith(
+                    color: category.accentColor,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xxs),
+                Text(topic.title, style: textTheme.titleMedium),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  topic.summary,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.schedule_rounded,
+                      size: 14,
+                      color: colors.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Text(
+                      '${topic.readMinutes} min read',
+                      style: textTheme.labelSmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Icon(
+                      Icons.offline_bolt_rounded,
+                      size: 14,
+                      color: colors.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Text(
+                      'Offline',
+                      style: textTheme.labelSmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            child: Icon(
+              Icons.chevron_right_rounded,
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NoSearchResults extends StatelessWidget {
+  const _NoSearchResults({
+    required this.query,
+    required this.onClear,
+  });
+
+  final String query;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return AppCard(
+      key: const ValueKey('no-search-results'),
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: colors.surfaceContainerHighest.withValues(alpha: 0.7),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.search_off_rounded,
+              size: AppSizes.iconLg + 4,
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            'No matching topics',
+            textAlign: TextAlign.center,
+            style: textTheme.titleLarge,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'Nothing in the offline library matched "$query". Try a shorter word or clear the search.',
+            textAlign: TextAlign.center,
+            style: textTheme.bodyMedium?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          AppButton(
+            key: const ValueKey('clear-search-button'),
+            label: 'Clear search',
+            icon: Icons.close_rounded,
+            variant: AppButtonVariant.secondary,
+            expanded: false,
+            onPressed: onClear,
           ),
         ],
       ),
