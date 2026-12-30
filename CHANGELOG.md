@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [229af4b] - 2026-12-30 14:22:07 IST
+
+- **Progression**: `fc8c4d9` --> `269d19e` --> `229af4b`
+- **Old Commit Hash**: `fc8c4d9` (changelog commit: `269d19e`)
+- **New Commit Hash**: `229af4b`
+- **Timestamp (IST)**: `2026-12-30 14:22:07 IST`
+- **Commit Message**: `feat: implement local login and registration`
+
+### Progression Summary
+Added local login and registration screens with validation and password visibility.
+Added SharedPreferences-backed accounts with demo password hashing and session persistence.
+Connected login, registration, session restore, and logout across named app routes.
+Added widget tests covering registration, login, validation, errors, password toggle, and logout.
+
+### Keylogger Report
+Only the labelled synthetic sample log is tracked; no real keystroke data was added.
+Real local keylogger logs remain ignored and were not read or committed.
+No keylogger source was executed or compiled for this commit.
+
+---
+
 ## [fc8c4d9] - 2026-12-30 13:05:30 IST
 
 - **Progression**: `6c9bc1c` --> `00b6368` --> `fc8c4d9`
