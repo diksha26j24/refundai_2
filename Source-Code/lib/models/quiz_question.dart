@@ -29,11 +29,16 @@ class QuizQuestion {
             .toList()
         : const <String>[];
 
+    final rawCorrectIndex = json['correctIndex'];
     return QuizQuestion(
-      id: (json['id'] as String? ?? '').trim(),
-      prompt: (json['prompt'] as String? ?? '').trim(),
+      id: _stringValue(json['id']),
+      prompt: _stringValue(json['prompt']),
       options: options,
-      correctIndex: (json['correctIndex'] as num?)?.toInt() ?? -1,
+      correctIndex: rawCorrectIndex is num ? rawCorrectIndex.toInt() : -1,
     );
   }
+}
+
+String _stringValue(dynamic value) {
+  return value is String ? value.trim() : '';
 }

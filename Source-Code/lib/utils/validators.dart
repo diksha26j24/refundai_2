@@ -1,5 +1,7 @@
 abstract final class Validators {
-  static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  static final RegExp _emailPattern = RegExp(
+    r'^[^@\s.]+(?:\.[^@\s.]+)*@[^@\s.]+(?:\.[^@\s.]+)+$',
+  );
 
   static String? name(String? value) {
     if (value == null || value.trim().isEmpty) {

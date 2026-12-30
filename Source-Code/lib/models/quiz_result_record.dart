@@ -32,10 +32,10 @@ class QuizResultRecord {
         : null;
 
     return QuizResultRecord(
-      score: (json['score'] as num?)?.toInt() ?? -1,
-      total: (json['total'] as num?)?.toInt() ?? 0,
-      answered: (json['answered'] as num?)?.toInt() ?? -1,
-      percentage: (json['percentage'] as num?)?.toInt() ?? -1,
+      score: _intValue(json['score'], -1),
+      total: _intValue(json['total'], 0),
+      answered: _intValue(json['answered'], -1),
+      percentage: _intValue(json['percentage'], -1),
       completedAt: completedAt ?? DateTime.fromMillisecondsSinceEpoch(0),
     );
   }
@@ -49,4 +49,8 @@ class QuizResultRecord {
       'completedAt': completedAt.toIso8601String(),
     };
   }
+}
+
+int _intValue(dynamic value, int fallback) {
+  return value is num ? value.toInt() : fallback;
 }
