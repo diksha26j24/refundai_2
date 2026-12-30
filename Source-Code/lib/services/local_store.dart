@@ -4,8 +4,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/app_user.dart';
 import '../models/quiz_result_record.dart';
+import '../utils/validators.dart';
 
 abstract final class LocalStore {
+  static const Set<String> _themeModeNames = {'system', 'light', 'dark'};
+  static const Set<String> _textSizeNames = {'standard', 'large'};
   static const String _sessionEmailKey = 'session_email';
   static const String _usersKey = 'demo_users';
   static const String _bookmarksKey = 'bookmarked_topics';
@@ -17,17 +20,27 @@ abstract final class LocalStore {
   static const String _confirmLogoutKey = 'confirm_logout';
 
   static Future<String?> getSessionEmail() async {
-    final prefs = await SharedPreferences.getInstance();
-    final email = prefs.getString(_sessionEmailKey);
-    if (email == null || email.trim().isEmpty) {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final email = prefs.getString(_sessionEmailKey);
+      if (email == null || email.trim().isEmpty) {
+        return null;
+      }
+      final normalized = email.trim().toLowerCase();
+      return Validators.email(normalized) == null ? normalized : null;
+    } catch (_) {
       return null;
     }
-    return email;
   }
 
   static Future<void> saveSessionEmail(String email) async {
+    final normalized = email.trim().toLowerCase();
+    if (normalized.isEmpty || Validators.email(normalized) != null) {
+      await clearSession();
+      return;
+    }
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_sessionEmailKey, email.trim().toLowerCase());
+    await prefs.setString(_sessionEmailKey, normalized);
   }
 
   static Future<void> clearSession() async {
@@ -36,28 +49,50 @@ abstract final class LocalStore {
   }
 
   static Future<String> getThemeModeName() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(_themeModeKey) ?? 'system';
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final value = prefs.getString(_themeModeKey);
+      if (value != null && _themeModeNames.contains(value)) {
+        return value;
+      }
+    } catch (_) {}
+    return 'system';
   }
 
   static Future<void> saveThemeModeName(String value) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_themeModeKey, value);
+    await prefs.setString(
+      _themeModeKey,
+      _themeModeNames.contains(value) ? value : 'system',
+    );
   }
 
   static Future<String> getTextSizeName() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(_textSizeKey) ?? 'standard';
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final value = prefs.getString(_textSizeKey);
+      if (value != null && _textSizeNames.contains(value)) {
+        return value;
+      }
+    } catch (_) {}
+    return 'standard';
   }
 
   static Future<void> saveTextSizeName(String value) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_textSizeKey, value);
+    await prefs.setString(
+      _textSizeKey,
+      _textSizeNames.contains(value) ? value : 'standard',
+    );
   }
 
   static Future<bool> getConfirmLogout() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(_confirmLogoutKey) ?? false;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getBool(_confirmLogoutKey) ?? false;
+    } catch (_) {
+      return false;
+    }
   }
 
   static Future<void> saveConfirmLogout(bool value) async {
@@ -66,21 +101,46 @@ abstract final class LocalStore {
   }
 
   static Future<List<AppUser>> getRegisteredUsers() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_usersKey);
-    if (raw == null || raw.trim().isEmpty) {
-      return [];
-    }
-
     try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_usersKey);
+      if (raw == null || raw.trim().isEmpty) {
+        return [];
+      }
+
       final decoded = jsonDecode(raw);
       if (decoded is! List) {
         return [];
       }
-      return decoded
-          .whereType<Map<String, dynamic>>()
-          .map(AppUser.fromJson)
-          .toList();
+
+      final seen = <String>{};
+      final users = <AppUser>[];
+      for (final item in decoded) {
+        if (item is! Map) {
+          continue;
+        }
+        final rawName = item['name'];
+        final rawEmail = item['email'];
+        final rawPasswordHash = item['passwordHash'];
+        if (rawName is! String ||
+            rawEmail is! String ||
+            rawPasswordHash is! String) {
+          continue;
+        }
+        final name = rawName.trim();
+        final email = rawEmail.trim().toLowerCase();
+        if (Validators.name(name) != null ||
+            Validators.email(email) != null) {
+          continue;
+        }
+        if (!seen.add(email)) {
+          continue;
+        }
+        users.add(
+          AppUser(name: name, email: email, passwordHash: rawPasswordHash),
+        );
+      }
+      return users;
     } catch (_) {
       return [];
     }
@@ -98,15 +158,19 @@ abstract final class LocalStore {
   }
 
   static Future<void> registerUser(AppUser user) async {
-    final prefs = await SharedPreferences.getInstance();
+    final name = user.name.trim();
+    final email = user.email.trim().toLowerCase();
+    if (Validators.name(name) != null || Validators.email(email) != null) {
+      return;
+    }
     final users = await getRegisteredUsers();
+    if (users.any((item) => item.email == email)) {
+      return;
+    }
     users.add(
-      AppUser(
-        name: user.name.trim(),
-        email: user.email.trim().toLowerCase(),
-        passwordHash: user.passwordHash,
-      ),
+      AppUser(name: name, email: email, passwordHash: user.passwordHash),
     );
+    final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
       _usersKey,
       jsonEncode(users.map((item) => item.toJson()).toList()),
@@ -121,7 +185,8 @@ abstract final class LocalStore {
     final normalizedCurrent = currentEmail.trim().toLowerCase();
     final trimmedName = name.trim();
     final normalizedEmail = email.trim().toLowerCase();
-    if (trimmedName.length < 2 || normalizedEmail.isEmpty) {
+    if (Validators.name(trimmedName) != null ||
+        Validators.email(normalizedEmail) != null) {
       return false;
     }
 
@@ -160,13 +225,12 @@ abstract final class LocalStore {
   }
 
   static Future<List<String>> _getStoredTopicIds(String key) async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(key);
-    if (raw == null || raw.trim().isEmpty) {
-      return [];
-    }
-
     try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(key);
+      if (raw == null || raw.trim().isEmpty) {
+        return [];
+      }
       final decoded = jsonDecode(raw);
       if (decoded is! List) {
         return [];
@@ -266,6 +330,9 @@ abstract final class LocalStore {
   }
 
   static Future<void> saveQuizResult(QuizResultRecord result) async {
+    if (!result.isValid) {
+      return;
+    }
     final history = await getQuizHistory();
     history.insert(0, result);
     final prefs = await SharedPreferences.getInstance();
@@ -277,41 +344,51 @@ abstract final class LocalStore {
   }
 
   static Future<List<QuizResultRecord>> getQuizHistory() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_quizHistoryKey);
-    if (raw == null || raw.trim().isEmpty) {
-      final last = await getLastQuizResult();
-      return last == null ? [] : [last];
-    }
-
     try {
-      final decoded = jsonDecode(raw);
-      if (decoded is! List) {
-        return [];
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_quizHistoryKey);
+      if (raw != null && raw.trim().isNotEmpty) {
+        final decoded = jsonDecode(raw);
+        if (decoded is List) {
+          final results = <QuizResultRecord>[];
+          for (final item in decoded) {
+            if (item is! Map) {
+              continue;
+            }
+            try {
+              final result = QuizResultRecord.fromJson(
+                Map<String, dynamic>.from(item),
+              );
+              if (result.isValid) {
+                results.add(result);
+              }
+            } catch (_) {}
+          }
+          if (results.isNotEmpty) {
+            return results;
+          }
+        }
       }
-      return decoded
-          .whereType<Map<String, dynamic>>()
-          .map(QuizResultRecord.fromJson)
-          .where((result) => result.isValid)
-          .toList();
-    } catch (_) {
-      return [];
-    }
+    } catch (_) {}
+
+    final last = await getLastQuizResult();
+    return last == null ? [] : [last];
   }
 
   static Future<QuizResultRecord?> getLastQuizResult() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_lastQuizResultKey);
-    if (raw == null || raw.trim().isEmpty) {
-      return null;
-    }
-
     try {
-      final decoded = jsonDecode(raw);
-      if (decoded is! Map<String, dynamic>) {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_lastQuizResultKey);
+      if (raw == null || raw.trim().isEmpty) {
         return null;
       }
-      final result = QuizResultRecord.fromJson(decoded);
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) {
+        return null;
+      }
+      final result = QuizResultRecord.fromJson(
+        Map<String, dynamic>.from(decoded),
+      );
       return result.isValid ? result : null;
     } catch (_) {
       return null;
