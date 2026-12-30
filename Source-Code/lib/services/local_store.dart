@@ -3,11 +3,13 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/app_user.dart';
+import '../models/quiz_result_record.dart';
 
 abstract final class LocalStore {
   static const String _sessionEmailKey = 'session_email';
   static const String _usersKey = 'demo_users';
   static const String _bookmarksKey = 'bookmarked_topics';
+  static const String _lastQuizResultKey = 'last_quiz_result';
 
   static Future<String?> getSessionEmail() async {
     final prefs = await SharedPreferences.getInstance();
@@ -131,6 +133,30 @@ abstract final class LocalStore {
     final ids = await getBookmarkedTopicIds();
     if (ids.remove(id)) {
       await _saveBookmarkedTopicIds(ids);
+    }
+  }
+
+  static Future<void> saveQuizResult(QuizResultRecord result) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_lastQuizResultKey, jsonEncode(result.toJson()));
+  }
+
+  static Future<QuizResultRecord?> getLastQuizResult() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_lastQuizResultKey);
+    if (raw == null || raw.trim().isEmpty) {
+      return null;
+    }
+
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map<String, dynamic>) {
+        return null;
+      }
+      final result = QuizResultRecord.fromJson(decoded);
+      return result.isValid ? result : null;
+    } catch (_) {
+      return null;
     }
   }
 }

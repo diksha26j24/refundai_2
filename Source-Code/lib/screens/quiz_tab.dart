@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/quiz_question.dart';
+import '../models/quiz_result_record.dart';
+import '../services/local_store.dart';
 import '../services/quiz_repository.dart';
 import '../services/quiz_session.dart';
 import '../theme/app_colors.dart';
@@ -10,7 +12,9 @@ import '../widgets/app_card.dart';
 import '../widgets/app_section_header.dart';
 
 class QuizTab extends StatefulWidget {
-  const QuizTab({super.key});
+  const QuizTab({super.key, required this.onBackToDashboard});
+
+  final VoidCallback onBackToDashboard;
 
   @override
   State<QuizTab> createState() => _QuizTabState();
@@ -21,6 +25,7 @@ class _QuizTabState extends State<QuizTab> {
   final ScrollController _scrollController = ScrollController();
   List<QuizQuestion> _questions = const [];
   QuizSession? _session;
+  QuizResultRecord? _lastResult;
   bool _loading = true;
   bool _hasError = false;
   bool _showResult = false;
@@ -40,12 +45,14 @@ class _QuizTabState extends State<QuizTab> {
   Future<void> _loadQuiz() async {
     try {
       final questions = await _repository.loadQuestions();
+      final lastResult = await LocalStore.getLastQuizResult();
       if (!mounted) {
         return;
       }
       setState(() {
         _questions = questions;
         _session = null;
+        _lastResult = lastResult;
         _showResult = false;
         _loading = false;
         _hasError = false;
@@ -118,7 +125,7 @@ class _QuizTabState extends State<QuizTab> {
     _scrollToTop();
   }
 
-  void _goToNextOrFinish() {
+  Future<void> _goToNextOrFinish() async {
     final session = _session;
     if (session == null) {
       return;
@@ -133,10 +140,20 @@ class _QuizTabState extends State<QuizTab> {
     if (!session.isComplete) {
       return;
     }
+    final result = session.calculateResult();
+    final record = QuizResultRecord(
+      score: result.score,
+      total: result.total,
+      answered: result.answered,
+      percentage: result.percentage,
+      completedAt: DateTime.now(),
+    );
     setState(() {
       _showResult = true;
+      _lastResult = record;
     });
     _scrollToTop();
+    await LocalStore.saveQuizResult(record);
   }
 
   @override
@@ -261,6 +278,10 @@ class _QuizTabState extends State<QuizTab> {
               ],
             ),
           ),
+          if (_lastResult != null) ...[
+            const SizedBox(height: AppSpacing.lg),
+            _LastAttemptCard(result: _lastResult!),
+          ],
           const SizedBox(height: AppSpacing.lg),
           AppSectionHeader(
             title: 'What to expect',
@@ -479,6 +500,22 @@ class _QuizTabState extends State<QuizTab> {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final result = session.calculateResult();
+    final correctEntries = <_QuizReviewEntry>[];
+    final incorrectEntries = <_QuizReviewEntry>[];
+    for (var index = 0; index < session.totalQuestions; index++) {
+      final question = session.questions[index];
+      final selectedIndex = session.answerFor(index);
+      final entry = _QuizReviewEntry(
+        number: index + 1,
+        question: question,
+        selectedIndex: selectedIndex,
+      );
+      if (selectedIndex == question.correctIndex) {
+        correctEntries.add(entry);
+      } else {
+        incorrectEntries.add(entry);
+      }
+    }
 
     late final String feedbackTitle;
     late final String feedbackMessage;
@@ -620,6 +657,46 @@ class _QuizTabState extends State<QuizTab> {
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
+          AppSectionHeader(
+            title: 'Correct answers',
+            subtitle:
+                '${correctEntries.length} ${correctEntries.length == 1 ? 'question' : 'questions'} answered correctly',
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          if (correctEntries.isEmpty)
+            const _ReviewEmptyCard(
+              key: ValueKey('quiz-review-empty-correct'),
+              icon: Icons.info_outline_rounded,
+              message:
+                  'No correct answers in this attempt. Review the incorrect answers below and try again.',
+            )
+          else
+            for (var index = 0; index < correctEntries.length; index++) ...[
+              _QuizReviewCard(entry: correctEntries[index], correct: true),
+              if (index < correctEntries.length - 1)
+                const SizedBox(height: AppSpacing.sm + 4),
+            ],
+          const SizedBox(height: AppSpacing.lg),
+          AppSectionHeader(
+            title: 'Incorrect answers',
+            subtitle:
+                '${incorrectEntries.length} ${incorrectEntries.length == 1 ? 'question needs' : 'questions need'} another look',
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          if (incorrectEntries.isEmpty)
+            const _ReviewEmptyCard(
+              key: ValueKey('quiz-review-empty-incorrect'),
+              icon: Icons.check_circle_rounded,
+              message:
+                  'No incorrect answers. Every question was answered correctly.',
+            )
+          else
+            for (var index = 0; index < incorrectEntries.length; index++) ...[
+              _QuizReviewCard(entry: incorrectEntries[index], correct: false),
+              if (index < incorrectEntries.length - 1)
+                const SizedBox(height: AppSpacing.sm + 4),
+            ],
+          const SizedBox(height: AppSpacing.lg),
           AppButton(
             key: const ValueKey('quiz-retry-button'),
             label: 'Retry quiz',
@@ -627,11 +704,199 @@ class _QuizTabState extends State<QuizTab> {
             onPressed: _startQuiz,
           ),
           const SizedBox(height: AppSpacing.sm),
+          AppButton(
+            key: const ValueKey('quiz-dashboard-button'),
+            label: 'Back to dashboard',
+            icon: Icons.home_rounded,
+            variant: AppButtonVariant.secondary,
+            onPressed: widget.onBackToDashboard,
+          ),
+          const SizedBox(height: AppSpacing.sm),
           Text(
             '${result.answered} of ${result.total} questions answered',
             textAlign: TextAlign.center,
             style: textTheme.bodySmall?.copyWith(
               color: colors.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LastAttemptCard extends StatelessWidget {
+  const _LastAttemptCard({required this.result});
+
+  final QuizResultRecord result;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return AppCard(
+      key: const ValueKey('quiz-last-result'),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            decoration: BoxDecoration(
+              color: colors.primaryContainer,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
+            child: Icon(
+              Icons.history_rounded,
+              size: AppSizes.iconSm + 2,
+              color: colors.onPrimaryContainer,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Last attempt',
+                  style: textTheme.labelMedium?.copyWith(color: colors.primary),
+                ),
+                const SizedBox(height: AppSpacing.xxs),
+                Text(
+                  '${result.score} / ${result.total} (${result.percentage}%)',
+                  key: const ValueKey('quiz-last-result-score'),
+                  style: textTheme.titleMedium,
+                ),
+                const SizedBox(height: AppSpacing.xxs),
+                Text(
+                  '${result.incorrect} incorrect • Saved on this device',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuizReviewEntry {
+  const _QuizReviewEntry({
+    required this.number,
+    required this.question,
+    required this.selectedIndex,
+  });
+
+  final int number;
+  final QuizQuestion question;
+  final int? selectedIndex;
+
+  String get selectedText => _optionText(question, selectedIndex);
+  String get correctText => _optionText(question, question.correctIndex);
+}
+
+String _optionText(QuizQuestion question, int? index) {
+  if (index == null || index < 0 || index >= question.options.length) {
+    return 'Not answered';
+  }
+  return question.options[index];
+}
+
+class _QuizReviewCard extends StatelessWidget {
+  const _QuizReviewCard({required this.entry, required this.correct});
+
+  final _QuizReviewEntry entry;
+  final bool correct;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final accent = correct ? AppColors.success : colors.error;
+
+    return AppCard(
+      key: ValueKey(
+        'quiz-review-${correct ? 'correct' : 'incorrect'}-${entry.question.id}',
+      ),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            correct ? Icons.check_circle_rounded : Icons.cancel_rounded,
+            size: AppSizes.iconMd,
+            color: accent,
+          ),
+          const SizedBox(width: AppSpacing.sm + 4),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Question ${entry.number}',
+                  style: textTheme.labelSmall?.copyWith(
+                    color: accent,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xxs),
+                Text(entry.question.prompt, style: textTheme.titleSmall),
+                const SizedBox(height: AppSpacing.xs),
+                if (!correct) ...[
+                  Text(
+                    'Your answer: ${entry.selectedText}',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colors.error,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xxs),
+                ],
+                Text(
+                  'Correct answer: ${entry.correctText}',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: correct ? colors.onSurface : AppColors.success,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReviewEmptyCard extends StatelessWidget {
+  const _ReviewEmptyCard({
+    super.key,
+    required this.icon,
+    required this.message,
+  });
+
+  final IconData icon;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Row(
+        children: [
+          Icon(icon, color: colors.onSurfaceVariant),
+          const SizedBox(width: AppSpacing.sm + 4),
+          Expanded(
+            child: Text(
+              message,
+              style: textTheme.bodyMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
             ),
           ),
         ],

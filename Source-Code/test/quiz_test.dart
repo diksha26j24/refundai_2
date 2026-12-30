@@ -4,9 +4,24 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:refundia/app.dart';
 import 'package:refundia/models/quiz_question.dart';
+import 'package:refundia/models/quiz_result_record.dart';
+import 'package:refundia/services/local_store.dart';
 import 'package:refundia/services/quiz_repository.dart';
 import 'package:refundia/services/quiz_session.dart';
 import 'package:refundia/widgets/app_button.dart';
+
+const allCorrectAnswers = <String, int>{
+  'return-window-basics': 2,
+  'damaged-or-wrong-item': 0,
+  'refund-delays': 2,
+  'cancellation-charges': 0,
+  'delayed-or-cancelled-trips': 3,
+  'unexpected-auto-renewals': 2,
+  'duplicate-or-wrong-charges': 1,
+  'fake-refund-links': 3,
+  'otp-and-fee-requests': 1,
+  'safe-complaint-habits': 3,
+};
 
 void configureTestView(WidgetTester tester) {
   tester.view.physicalSize = const Size(1000, 1600);
@@ -127,6 +142,44 @@ void main() {
     expect(session.isComplete, isFalse);
     expect(session.score, 0);
     expect(session.questionProgress, closeTo(1 / 3, 0.0001));
+  });
+
+  test('LocalStore saves and restores the latest quiz result', () async {
+    SharedPreferences.setMockInitialValues({});
+    expect(await LocalStore.getLastQuizResult(), isNull);
+
+    final completedAt = DateTime.utc(2026, 12, 30, 10, 15);
+    final record = QuizResultRecord(
+      score: 8,
+      total: 10,
+      answered: 10,
+      percentage: 80,
+      completedAt: completedAt,
+    );
+    await LocalStore.saveQuizResult(record);
+
+    final stored = await LocalStore.getLastQuizResult();
+    expect(stored, isNotNull);
+    expect(stored!.score, 8);
+    expect(stored.total, 10);
+    expect(stored.answered, 10);
+    expect(stored.percentage, 80);
+    expect(stored.incorrect, 2);
+    expect(stored.completedAt, completedAt);
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('last_quiz_result'), contains('"percentage":80'));
+  });
+
+  test('LocalStore ignores malformed or invalid quiz results', () async {
+    SharedPreferences.setMockInitialValues({'last_quiz_result': 'not-json'});
+    expect(await LocalStore.getLastQuizResult(), isNull);
+
+    SharedPreferences.setMockInitialValues({
+      'last_quiz_result':
+          '{"score":12,"total":10,"answered":10,"percentage":120,"completedAt":"2026-12-30T10:15:00.000Z"}',
+    });
+    expect(await LocalStore.getLastQuizResult(), isNull);
   });
 
   testWidgets('Offline quiz supports selection, navigation, progress, scoring, and retry', (tester) async {
@@ -283,7 +336,59 @@ void main() {
     );
     expect(resultProgress.value, closeTo(0.9, 0.001));
 
-    await tester.tap(find.byKey(const ValueKey('quiz-retry-button')));
+    expect(find.text('Correct answers'), findsOneWidget);
+    expect(find.text('Incorrect answers'), findsOneWidget);
+    expect(find.text('9 questions answered correctly'), findsOneWidget);
+    expect(find.text('1 question needs another look'), findsOneWidget);
+
+    final incorrectReview = find.byKey(
+      const ValueKey('quiz-review-incorrect-return-window-basics'),
+    );
+    await tester.ensureVisible(incorrectReview);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: incorrectReview,
+        matching: find.text('Your answer: From the order date'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: incorrectReview,
+        matching: find.text('Correct answer: From the delivery date'),
+      ),
+      findsOneWidget,
+    );
+
+    final correctReview = find.byKey(
+      const ValueKey('quiz-review-correct-damaged-or-wrong-item'),
+    );
+    await tester.ensureVisible(correctReview);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: correctReview,
+        matching: find.text(
+          'Correct answer: Photograph the item, packaging, and shipping label',
+        ),
+      ),
+      findsOneWidget,
+    );
+
+    final stored = await LocalStore.getLastQuizResult();
+    expect(stored, isNotNull);
+    expect(stored!.score, 9);
+    expect(stored.total, 10);
+    expect(stored.answered, 10);
+    expect(stored.percentage, 90);
+    expect(stored.incorrect, 1);
+    expect(stored.completedAt.millisecondsSinceEpoch, greaterThan(0));
+
+    final retryButton = find.byKey(const ValueKey('quiz-retry-button'));
+    await tester.ensureVisible(retryButton);
+    await tester.pumpAndSettle();
+    await tester.tap(retryButton);
     await tester.pumpAndSettle();
 
     expect(find.text('Question 1 of 10'), findsOneWidget);
@@ -294,5 +399,94 @@ void main() {
       ).value,
       closeTo(0.1, 0.001),
     );
+  });
+
+  testWidgets('Saved result loads after restart and dashboard button returns home', (tester) async {
+    configureTestView(tester);
+    SharedPreferences.setMockInitialValues({
+      'session_email': 'demo@refundia.local',
+      'last_quiz_result':
+          '{"score":8,"total":10,"answered":10,"percentage":80,"completedAt":"2026-12-30T10:15:00.000Z"}',
+    });
+    await tester.pumpWidget(const RefundiaApp());
+    await tester.pump(const Duration(milliseconds: 1300));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Quiz'));
+    await waitForQuizContent(tester);
+
+    expect(find.text('Last attempt'), findsOneWidget);
+    expect(find.byKey(const ValueKey('quiz-last-result')), findsOneWidget);
+    await waitForQuizContent(tester);
+    expect(
+      tester
+          .widget<Text>(find.byKey(const ValueKey('quiz-last-result-score')))
+          .data,
+      '8 / 10 (80%)',
+    );
+    expect(find.text('2 incorrect • Saved on this device'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('quiz-start-button')));
+    await tester.pumpAndSettle();
+
+    var questionNumber = 1;
+    for (final entry in allCorrectAnswers.entries) {
+      await tester.tap(
+        find.byKey(ValueKey('quiz-option-${entry.key}-${entry.value}')),
+      );
+      await tester.pumpAndSettle();
+      if (questionNumber < 10) {
+        await tester.tap(find.byKey(const ValueKey('quiz-next-button')));
+        await tester.pumpAndSettle();
+        questionNumber++;
+      }
+    }
+
+    expect(find.text('10/10 answered'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('quiz-next-button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Quiz complete!'), findsOneWidget);
+    expect(find.text('10 / 10'), findsOneWidget);
+    expect(find.text('100%'), findsOneWidget);
+    expect(find.text('Excellent work!'), findsOneWidget);
+    expect(
+      find.text('No incorrect answers. Every question was answered correctly.'),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('quiz-review-correct-return-window-basics')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('quiz-review-incorrect-return-window-basics')),
+      findsNothing,
+    );
+
+    final stored = await LocalStore.getLastQuizResult();
+    expect(stored, isNotNull);
+    expect(stored!.score, 10);
+    expect(stored.percentage, 100);
+    expect(stored.incorrect, 0);
+
+    final dashboardButton = find.byKey(
+      const ValueKey('quiz-dashboard-button'),
+    );
+    await tester.ensureVisible(dashboardButton);
+    await tester.pumpAndSettle();
+    await tester.tap(dashboardButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Offline Refund Awareness & Education'), findsOneWidget);
+    expect(find.text('Guided refund topics'), findsOneWidget);
+
+    await tester.tap(find.text('Quiz'));
+    await waitForQuizContent(tester);
+    expect(
+      tester
+          .widget<Text>(find.byKey(const ValueKey('quiz-last-result-score')))
+          .data,
+      '10 / 10 (100%)',
+    );
+    expect(find.text('0 incorrect • Saved on this device'), findsOneWidget);
   });
 }

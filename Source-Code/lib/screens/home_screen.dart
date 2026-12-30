@@ -71,7 +71,9 @@ class _HomeScreenState extends State<HomeScreen> {
               onOpenLearn: () => setState(() => _selectedIndex = 1),
             ),
           1 => const LearnTab(),
-          2 => const QuizTab(),
+          2 => QuizTab(
+              onBackToDashboard: () => setState(() => _selectedIndex = 0),
+            ),
           3 => SavedTab(
               onOpenLearn: () => setState(() => _selectedIndex = 1),
             ),
