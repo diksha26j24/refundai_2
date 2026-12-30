@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6a992a2] - 2026-12-30 14:34:03 IST
+
+- **Progression**: `229af4b` --> `33c9ddd` --> `6a992a2`
+- **Old Commit Hash**: `229af4b` (changelog commit: `33c9ddd`)
+- **New Commit Hash**: `6a992a2`
+- **Timestamp (IST)**: `2026-12-30 14:34:03 IST`
+- **Commit Message**: `feat: create dashboard with navigation and summaries`
+
+### Progression Summary
+Replaced the placeholder home page with a personalised Refundia dashboard.
+Added welcome banner, offline learning summaries, and four feature cards with guides.
+Added Learn and Profile tabs with bottom navigation, account summary, and logout.
+Added widget tests covering dashboard content, cards, tabs, guides, and logout.
+
+### Keylogger Report
+Only the labelled synthetic sample log is tracked; no real keystroke data was added.
+Real local keylogger logs remain ignored and were not read or committed.
+No keylogger source was executed or compiled for this commit.
+
+---
+
 ## [229af4b] - 2026-12-30 14:22:07 IST
 
 - **Progression**: `fc8c4d9` --> `269d19e` --> `229af4b`
