@@ -6,6 +6,7 @@ import '../services/local_store.dart';
 import 'dashboard_tab.dart';
 import 'learn_tab.dart';
 import 'profile_tab.dart';
+import 'quiz_tab.dart';
 import 'saved_tab.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -70,7 +71,8 @@ class _HomeScreenState extends State<HomeScreen> {
               onOpenLearn: () => setState(() => _selectedIndex = 1),
             ),
           1 => const LearnTab(),
-          2 => SavedTab(
+          2 => const QuizTab(),
+          3 => SavedTab(
               onOpenLearn: () => setState(() => _selectedIndex = 1),
             ),
           _ => ProfileTab(
@@ -95,6 +97,11 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icon(Icons.menu_book_outlined),
             selectedIcon: Icon(Icons.menu_book_rounded),
             label: 'Learn',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.quiz_outlined),
+            selectedIcon: Icon(Icons.quiz_rounded),
+            label: 'Quiz',
           ),
           NavigationDestination(
             icon: Icon(Icons.bookmark_outline_rounded),

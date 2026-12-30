@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "return-window-basics",
+      "prompt": "When does a return window usually start?",
+      "options": [
+        "From the order date",
+        "From the payment date",
+        "From the delivery date",
+        "From the pickup date"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "damaged-or-wrong-item",
+      "prompt": "What should you do first when a parcel arrives damaged?",
+      "options": [
+        "Photograph the item, packaging, and shipping label",
+        "Throw away the original packaging",
+        "Wait a month before reporting it",
+        "Share your OTP with the seller"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "refund-delays",
+      "prompt": "Which detail should you ask for when following up on a delayed refund?",
+      "options": [
+        "Your bank password",
+        "A new OTP",
+        "The refund transaction or reference number",
+        "The seller's personal phone number"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "cancellation-charges",
+      "prompt": "Before confirming a cancellation, what should you check?",
+      "options": [
+        "The fee and refundable amount breakdown",
+        "Only the booking date",
+        "The number of app downloads",
+        "Social media reviews"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "delayed-or-cancelled-trips",
+      "prompt": "When a provider cancels a trip, what should you ask for in writing?",
+      "options": [
+        "A souvenir from the provider",
+        "Your account password",
+        "A fresh OTP",
+        "Refund, rebooking, or credit options"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "unexpected-auto-renewals",
+      "prompt": "How can you prove that a subscription was cancelled?",
+      "options": [
+        "Delete the app from your phone",
+        "Send a message to a random number",
+        "Save the official cancellation confirmation",
+        "Simply stop using the service"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "duplicate-or-wrong-charges",
+      "prompt": "What proof helps dispute a duplicate or wrong charge?",
+      "options": [
+        "Your OTP and card CVV",
+        "The invoice, payment receipt, and statement screenshot",
+        "A new subscription plan",
+        "An unsigned verbal promise"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "fake-refund-links",
+      "prompt": "What should you do with an unexpected refund link?",
+      "options": [
+        "Click it and enter your card details",
+        "Forward it to friends",
+        "Pay a small fee to unlock the refund",
+        "Open the official app or website yourself"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "otp-and-fee-requests",
+      "prompt": "Which request is a strong sign of a refund scam?",
+      "options": [
+        "A written refund reference number",
+        "Asking you to pay a fee to release a refund",
+        "Asking for your order ID",
+        "Confirming your delivery date"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "safe-complaint-habits",
+      "prompt": "Which habit makes a refund complaint easier to resolve?",
+      "options": [
+        "Sending your account password",
+        "Using unverified social media accounts",
+        "Avoiding any written record",
+        "Keeping a clear timeline and supporting evidence"
+      ],
+      "correctIndex": 3
+    }
+  ]
+}
