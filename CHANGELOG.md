@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [fc8c4d9] - 2026-12-30 13:05:30 IST
+
+- **Progression**: `6c9bc1c` --> `00b6368` --> `fc8c4d9`
+- **Old Commit Hash**: `6c9bc1c` (changelog commit: `00b6368`)
+- **New Commit Hash**: `fc8c4d9`
+- **Timestamp (IST)**: `2026-12-30 13:05:30 IST`
+- **Commit Message**: `feat: add splash screen and session navigation`
+
+### Progression Summary
+Added the Refundia splash screen with app branding and session checking.
+Created named routes and session storage for splash, login, and home screens.
+Added a logout path that clears the session and resets navigation to login.
+Added widget tests for splash, session entry, and logout navigation.
+
+### Keylogger Report
+Only the labelled synthetic sample log is tracked; no real keystroke data was added.
+Real local keylogger logs remain ignored and were not read or committed.
+No keylogger source was executed or compiled for this commit.
+
+---
+
 ## [6c9bc1c] - 2026-12-30 12:57:42 IST
 
 - **Progression**: `f59239b` --> `6c9bc1c`
