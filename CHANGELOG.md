@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [97af72f] - 2026-12-30 15:22:17 IST
+
+- **Progression**: `22b5d04` --> `dbcff41` --> `97af72f`
+- **Old Commit Hash**: `22b5d04` (changelog commit: `dbcff41`)
+- **New Commit Hash**: `97af72f`
+- **Timestamp (IST)**: `2026-12-30 15:22:17 IST`
+- **Commit Message**: `feat: persist quiz results and add result review`
+
+### Progression Summary
+Added a locally persisted quiz result model and LocalStore save/load support with validation.
+Expanded the result screen with correct and incorrect answer review sections showing question answers.
+Kept percentage, feedback, and retry while adding Back to dashboard navigation and last-attempt display.
+Added tests for result persistence, malformed stored data, answer review, restart recovery, full-score run, and dashboard navigation.
+
+### Keylogger Report
+Only the labelled synthetic sample log is tracked; no real keystroke data was added.
+Real local keylogger logs remain ignored and were not read or committed.
+No keylogger source was executed or compiled for this commit.
+
+---
+
 ## [22b5d04] - 2026-12-30 15:16:38 IST
 
 - **Progression**: `9d4a45b` --> `a3f2b61` --> `22b5d04`
