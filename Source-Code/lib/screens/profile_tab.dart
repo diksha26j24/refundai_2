@@ -1,13 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/app_user.dart';
+import '../models/quiz_result_record.dart';
+import '../models/refund_category.dart';
+import '../services/content_repository.dart';
+import '../services/local_store.dart';
 import '../theme/app_spacing.dart';
 import '../utils/user_display.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_card.dart';
 import '../widgets/app_section_header.dart';
 
-class ProfileTab extends StatelessWidget {
+class ProfileTab extends StatefulWidget {
   const ProfileTab({
     super.key,
     required this.user,
@@ -20,9 +24,79 @@ class ProfileTab extends StatelessWidget {
   final VoidCallback onLogout;
 
   @override
+  State<ProfileTab> createState() => _ProfileTabState();
+}
+
+class _ProfileTabState extends State<ProfileTab> {
+  static const ContentRepository _contentRepository = ContentRepository();
+
+  bool _loading = true;
+  String? _error;
+  int _totalTopics = 0;
+  List<RefundTopic> _completedTopics = [];
+  List<QuizResultRecord> _quizHistory = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProgress();
+  }
+
+  Future<void> _loadProgress() async {
+    if (!_loading || _error != null) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
+
+    try {
+      final categories = await _contentRepository.loadCategories();
+      final completedIds = await LocalStore.getCompletedTopicIds();
+      final history = await LocalStore.getQuizHistory();
+      final completedSet = completedIds.toSet();
+      final seenIds = <String>{};
+      final completedTopics = <RefundTopic>[];
+      var totalTopics = 0;
+
+      for (final category in categories) {
+        for (final topic in category.topics) {
+          if (topic.id.trim().isEmpty) {
+            continue;
+          }
+          totalTopics++;
+          if (completedSet.contains(topic.id) && seenIds.add(topic.id)) {
+            completedTopics.add(topic);
+          }
+        }
+      }
+
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _totalTopics = totalTopics;
+        _completedTopics = completedTopics;
+        _quizHistory = history;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _error = 'Could not load your learning progress.';
+        _loading = false;
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final user = widget.user;
+    final sessionEmail = widget.sessionEmail;
     final name = user?.name.trim().isNotEmpty == true
         ? user!.name.trim()
         : displayNameFor(user, sessionEmail);
@@ -35,7 +109,9 @@ class ProfileTab extends StatelessWidget {
       children: [
         Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
+            constraints: const BoxConstraints(
+              maxWidth: AppSizes.maxContentWidth,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -103,11 +179,18 @@ class ProfileTab extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
+                const AppSectionHeader(
+                  title: 'Learning progress',
+                  subtitle: 'Your place is saved on this device',
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                _buildProgress(context),
+                const SizedBox(height: AppSpacing.lg),
                 AppButton(
                   label: 'Logout',
                   icon: Icons.logout_rounded,
                   variant: AppButtonVariant.danger,
-                  onPressed: onLogout,
+                  onPressed: widget.onLogout,
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
@@ -122,6 +205,388 @@ class ProfileTab extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildProgress(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    if (_loading) {
+      return const AppCard(
+        key: ValueKey('learning-progress-loading'),
+        child: Row(
+          children: [
+            SizedBox(
+              width: AppSizes.iconSm,
+              height: AppSizes.iconSm,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            SizedBox(width: AppSpacing.md),
+            Text('Loading progress...'),
+          ],
+        ),
+      );
+    }
+
+    if (_error != null) {
+      return AppCard(
+        key: const ValueKey('learning-progress-error'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(_error!, style: textTheme.titleSmall),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'Your saved progress is safe. Try loading it again.',
+              style: textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            AppButton(
+              label: 'Try again',
+              icon: Icons.refresh_rounded,
+              variant: AppButtonVariant.secondary,
+              expanded: false,
+              onPressed: _loadProgress,
+            ),
+          ],
+        ),
+      );
+    }
+
+    final completedCount = _completedTopics.length;
+    final progress = _totalTopics > 0 ? completedCount / _totalTopics : 0.0;
+    final percentage = (progress * 100).round();
+    final bestPercentage = _quizHistory.isEmpty
+        ? 0
+        : _quizHistory
+              .map((result) => result.percentage)
+              .reduce((best, value) => value > best ? value : best);
+    final latest = _quizHistory.isEmpty ? null : _quizHistory.first;
+    final progressMessage = completedCount == 0
+        ? 'Start a topic in Learn to see your progress grow.'
+        : completedCount >= _totalTopics
+        ? 'All topics completed. Great work!'
+        : 'Keep going — pick another topic from Learn.';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppCard(
+          key: const ValueKey('learning-progress-overview'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Topics completed',
+                style: textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                '$completedCount of $_totalTopics',
+                key: const ValueKey('completed-topics-text'),
+                style: textTheme.titleLarge,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+                child: LinearProgressIndicator(
+                  key: const ValueKey('topic-progress-bar'),
+                  value: progress,
+                  minHeight: 10,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                children: [
+                  Text(
+                    '$percentage% complete',
+                    key: const ValueKey('topic-progress-percentage'),
+                    style: textTheme.labelLarge,
+                  ),
+                  const Spacer(),
+                  Text(
+                    '$completedCount / $_totalTopics topics',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                progressMessage,
+                style: textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        const AppSectionHeader(
+          title: 'Completed topics',
+          subtitle: 'Marked complete from topic details',
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        AppCard(
+          key: const ValueKey('completed-topics-list'),
+          child: _completedTopics.isEmpty
+              ? const _EmptyProgressRow(
+                  icon: Icons.check_circle_outline_rounded,
+                  title: 'No completed topics yet',
+                  subtitle:
+                      'Open a topic and mark it complete to track it here.',
+                )
+              : Column(
+                  children: [
+                    for (
+                      var index = 0;
+                      index < _completedTopics.length;
+                      index++
+                    ) ...[
+                      if (index > 0) const Divider(),
+                      _CompletedTopicRow(
+                        key: ValueKey(
+                          'completed-topic-${_completedTopics[index].id}',
+                        ),
+                        title: _completedTopics[index].title,
+                      ),
+                    ],
+                  ],
+                ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        const AppSectionHeader(
+          title: 'Quiz history',
+          subtitle: 'Your offline quiz attempts and scores',
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        AppCard(
+          key: const ValueKey('quiz-history'),
+          child: _quizHistory.isEmpty
+              ? const _EmptyProgressRow(
+                  icon: Icons.quiz_outlined,
+                  title: 'No quiz attempts yet',
+                  subtitle: 'Finish the quiz to save your first score.',
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _QuizStat(
+                            key: const ValueKey('quiz-history-attempts'),
+                            label: 'Attempts',
+                            value: '${_quizHistory.length}',
+                          ),
+                        ),
+                        Expanded(
+                          child: _QuizStat(
+                            key: const ValueKey('quiz-history-best'),
+                            label: 'Best score',
+                            value: '$bestPercentage%',
+                          ),
+                        ),
+                        Expanded(
+                          child: _QuizStat(
+                            key: const ValueKey('quiz-history-latest'),
+                            label: 'Latest score',
+                            value: '${latest!.score}/${latest.total}',
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    const Divider(),
+                    for (
+                      var index = 0;
+                      index < _quizHistory.length;
+                      index++
+                    ) ...[
+                      if (index > 0) const Divider(),
+                      _QuizHistoryRow(
+                        key: ValueKey('quiz-history-item-$index'),
+                        attemptNumber: _quizHistory.length - index,
+                        result: _quizHistory[index],
+                        index: index,
+                      ),
+                    ],
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+class _QuizStat extends StatelessWidget {
+  const _QuizStat({super.key, required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+        ),
+        const SizedBox(height: AppSpacing.xxs),
+        Text(value, style: textTheme.titleMedium),
+      ],
+    );
+  }
+}
+
+class _CompletedTopicRow extends StatelessWidget {
+  const _CompletedTopicRow({super.key, required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.check_circle_rounded,
+            size: AppSizes.iconSm,
+            color: colors.primary,
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(child: Text(title, style: textTheme.bodyMedium)),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuizHistoryRow extends StatelessWidget {
+  const _QuizHistoryRow({
+    super.key,
+    required this.attemptNumber,
+    required this.result,
+    required this.index,
+  });
+
+  final int attemptNumber;
+  final QuizResultRecord result;
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            decoration: BoxDecoration(
+              color: colors.primaryContainer,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
+            child: Icon(
+              Icons.quiz_rounded,
+              size: AppSizes.iconSm,
+              color: colors.onPrimaryContainer,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Attempt $attemptNumber', style: textTheme.titleSmall),
+                const SizedBox(height: AppSpacing.xxs),
+                Text(
+                  '${result.score} / ${result.total} correct',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xxs),
+                Text(
+                  _formatCompletedAt(result.completedAt),
+                  key: ValueKey('quiz-history-date-$index'),
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Text(
+            '${result.percentage}%',
+            key: ValueKey('quiz-history-percentage-$index'),
+            style: textTheme.titleMedium?.copyWith(color: colors.primary),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyProgressRow extends StatelessWidget {
+  const _EmptyProgressRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: AppSizes.iconMd, color: colors.onSurfaceVariant),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: textTheme.titleSmall),
+                const SizedBox(height: AppSpacing.xxs),
+                Text(
+                  subtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -176,4 +641,27 @@ class _ProfileInfoRow extends StatelessWidget {
       ],
     );
   }
+}
+
+String _formatCompletedAt(DateTime dateTime) {
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  final local = dateTime.toLocal();
+  final hour = local.hour % 12 == 0 ? 12 : local.hour % 12;
+  final minute = local.minute.toString().padLeft(2, '0');
+  final period = local.hour >= 12 ? 'PM' : 'AM';
+  return '${months[local.month - 1]} ${local.day}, ${local.year} • '
+      '$hour:$minute $period';
 }

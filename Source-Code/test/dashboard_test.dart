@@ -106,7 +106,16 @@ void main() {
     expect(find.text('asha@example.com'), findsOneWidget);
     expect(find.text('Local demo account'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Logout'));
+    final logoutButton = find.widgetWithText(FilledButton, 'Logout');
+    await tester.scrollUntilVisible(
+      logoutButton,
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(logoutButton);
+    await tester.pumpAndSettle();
+    await tester.tap(logoutButton);
     await tester.pumpAndSettle();
 
     expect(find.text('Welcome back'), findsOneWidget);

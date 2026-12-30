@@ -385,6 +385,11 @@ void main() {
     expect(stored.incorrect, 1);
     expect(stored.completedAt.millisecondsSinceEpoch, greaterThan(0));
 
+    final history = await LocalStore.getQuizHistory();
+    expect(history.length, 1);
+    expect(history.first.score, 9);
+    expect(history.first.percentage, 90);
+
     final retryButton = find.byKey(const ValueKey('quiz-retry-button'));
     await tester.ensureVisible(retryButton);
     await tester.pumpAndSettle();
@@ -467,6 +472,13 @@ void main() {
     expect(stored!.score, 10);
     expect(stored.percentage, 100);
     expect(stored.incorrect, 0);
+
+    final history = await LocalStore.getQuizHistory();
+    expect(history.length, 2);
+    expect(history[0].score, 10);
+    expect(history[0].percentage, 100);
+    expect(history[1].score, 8);
+    expect(history[1].percentage, 80);
 
     final dashboardButton = find.byKey(
       const ValueKey('quiz-dashboard-button'),

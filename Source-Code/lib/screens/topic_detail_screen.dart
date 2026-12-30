@@ -24,6 +24,8 @@ class TopicDetailScreen extends StatefulWidget {
 class _TopicDetailScreenState extends State<TopicDetailScreen> {
   bool _bookmarked = false;
   bool _bookmarkLoading = true;
+  bool _completed = false;
+  bool _completionLoading = true;
 
   RefundCategory get category => widget.category;
   int get topicIndex => widget.topicIndex;
@@ -33,6 +35,7 @@ class _TopicDetailScreenState extends State<TopicDetailScreen> {
   void initState() {
     super.initState();
     _loadBookmark();
+    _loadCompletion();
   }
 
   Future<void> _loadBookmark() async {
@@ -44,6 +47,36 @@ class _TopicDetailScreenState extends State<TopicDetailScreen> {
       _bookmarked = bookmarked;
       _bookmarkLoading = false;
     });
+  }
+
+  Future<void> _loadCompletion() async {
+    final completed = await LocalStore.isTopicCompleted(topic.id);
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _completed = completed;
+      _completionLoading = false;
+    });
+  }
+
+  Future<void> _toggleCompletion() async {
+    final completed = await LocalStore.toggleTopicCompleted(topic.id);
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _completed = completed;
+    });
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            completed ? 'Topic marked complete' : 'Topic marked incomplete',
+          ),
+        ),
+      );
   }
 
   Future<void> _toggleBookmark() async {
@@ -164,6 +197,12 @@ class _TopicDetailScreenState extends State<TopicDetailScreen> {
                         icon: Icons.offline_bolt_rounded,
                         label: 'Available offline',
                       ),
+                      if (_completed)
+                        _MetaChip(
+                          key: const ValueKey('topic-completed-chip'),
+                          icon: Icons.check_circle_rounded,
+                          label: 'Completed',
+                        ),
                     ],
                   ),
                   if (topic.content.isNotEmpty) ...[
@@ -262,6 +301,18 @@ class _TopicDetailScreenState extends State<TopicDetailScreen> {
                       ),
                     ),
                   ],
+                  const SizedBox(height: AppSpacing.lg),
+                  AppButton(
+                    key: const ValueKey('topic-complete-toggle'),
+                    label: _completed ? 'Completed' : 'Mark as complete',
+                    icon: _completed
+                        ? Icons.check_circle_rounded
+                        : Icons.check_circle_outline_rounded,
+                    variant: _completed
+                        ? AppButtonVariant.secondary
+                        : AppButtonVariant.primary,
+                    onPressed: _completionLoading ? null : _toggleCompletion,
+                  ),
                   if (category.topics.length > 1) ...[
                     const SizedBox(height: AppSpacing.lg),
                     const AppSectionHeader(title: 'Continue reading'),
@@ -393,7 +444,7 @@ class _ExplanationCard extends StatelessWidget {
 }
 
 class _MetaChip extends StatelessWidget {
-  const _MetaChip({required this.icon, required this.label});
+  const _MetaChip({super.key, required this.icon, required this.label});
 
   final IconData icon;
   final String label;

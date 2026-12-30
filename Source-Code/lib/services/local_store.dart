@@ -9,7 +9,9 @@ abstract final class LocalStore {
   static const String _sessionEmailKey = 'session_email';
   static const String _usersKey = 'demo_users';
   static const String _bookmarksKey = 'bookmarked_topics';
+  static const String _completedTopicsKey = 'completed_topics';
   static const String _lastQuizResultKey = 'last_quiz_result';
+  static const String _quizHistoryKey = 'quiz_history';
 
   static Future<String?> getSessionEmail() async {
     final prefs = await SharedPreferences.getInstance();
@@ -78,9 +80,9 @@ abstract final class LocalStore {
     );
   }
 
-  static Future<List<String>> getBookmarkedTopicIds() async {
+  static Future<List<String>> _getStoredTopicIds(String key) async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_bookmarksKey);
+    final raw = prefs.getString(key);
     if (raw == null || raw.trim().isEmpty) {
       return [];
     }
@@ -101,9 +103,17 @@ abstract final class LocalStore {
     }
   }
 
-  static Future<void> _saveBookmarkedTopicIds(List<String> ids) async {
+  static Future<void> _saveStoredTopicIds(String key, List<String> ids) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_bookmarksKey, jsonEncode(ids));
+    await prefs.setString(key, jsonEncode(ids));
+  }
+
+  static Future<List<String>> getBookmarkedTopicIds() {
+    return _getStoredTopicIds(_bookmarksKey);
+  }
+
+  static Future<void> _saveBookmarkedTopicIds(List<String> ids) {
+    return _saveStoredTopicIds(_bookmarksKey, ids);
   }
 
   static Future<bool> isTopicBookmarked(String topicId) async {
@@ -136,9 +146,78 @@ abstract final class LocalStore {
     }
   }
 
+  static Future<List<String>> getCompletedTopicIds() {
+    return _getStoredTopicIds(_completedTopicsKey);
+  }
+
+  static Future<void> _saveCompletedTopicIds(List<String> ids) {
+    return _saveStoredTopicIds(_completedTopicsKey, ids);
+  }
+
+  static Future<bool> isTopicCompleted(String topicId) async {
+    final ids = await getCompletedTopicIds();
+    return ids.contains(topicId.trim());
+  }
+
+  static Future<void> markTopicCompleted(String topicId) async {
+    final id = topicId.trim();
+    if (id.isEmpty) {
+      return;
+    }
+    final ids = await getCompletedTopicIds();
+    if (ids.contains(id)) {
+      return;
+    }
+    ids.insert(0, id);
+    await _saveCompletedTopicIds(ids);
+  }
+
+  static Future<bool> toggleTopicCompleted(String topicId) async {
+    final id = topicId.trim();
+    if (id.isEmpty) {
+      return false;
+    }
+    final ids = await getCompletedTopicIds();
+    final wasCompleted = ids.remove(id);
+    if (!wasCompleted) {
+      ids.insert(0, id);
+    }
+    await _saveCompletedTopicIds(ids);
+    return !wasCompleted;
+  }
+
   static Future<void> saveQuizResult(QuizResultRecord result) async {
+    final history = await getQuizHistory();
+    history.insert(0, result);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_lastQuizResultKey, jsonEncode(result.toJson()));
+    await prefs.setString(
+      _quizHistoryKey,
+      jsonEncode(history.map((item) => item.toJson()).toList()),
+    );
+  }
+
+  static Future<List<QuizResultRecord>> getQuizHistory() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_quizHistoryKey);
+    if (raw == null || raw.trim().isEmpty) {
+      final last = await getLastQuizResult();
+      return last == null ? [] : [last];
+    }
+
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) {
+        return [];
+      }
+      return decoded
+          .whereType<Map<String, dynamic>>()
+          .map(QuizResultRecord.fromJson)
+          .where((result) => result.isValid)
+          .toList();
+    } catch (_) {
+      return [];
+    }
   }
 
   static Future<QuizResultRecord?> getLastQuizResult() async {
