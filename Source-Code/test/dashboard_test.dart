@@ -71,12 +71,18 @@ void main() {
 
     await tester.ensureVisible(find.text('See all'));
     await tester.tap(find.text('See all'));
+    await tester.pump();
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
     await tester.pumpAndSettle();
 
-    expect(find.text('Learning hub'), findsOneWidget);
-    expect(find.text('Refund Basics'), findsOneWidget);
+    expect(find.text('Refund awareness'), findsOneWidget);
+    expect(find.text('Online Shopping'), findsWidgets);
+    expect(find.text('Return window basics'), findsOneWidget);
 
-    await tester.tap(find.text('Refund Basics'));
+    await tester.ensureVisible(find.text('Return window basics'));
+    await tester.tap(find.text('Return window basics'));
     await tester.pumpAndSettle();
     expect(find.text('Key points'), findsOneWidget);
 

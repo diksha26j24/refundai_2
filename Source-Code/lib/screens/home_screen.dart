@@ -62,22 +62,19 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       body: SafeArea(
-        child: IndexedStack(
-          index: _selectedIndex,
-          children: [
-            DashboardTab(
+        child: switch (_selectedIndex) {
+          0 => DashboardTab(
               user: _user,
               sessionEmail: _sessionEmail,
               onOpenLearn: () => setState(() => _selectedIndex = 1),
             ),
-            const LearnTab(),
-            ProfileTab(
+          1 => const LearnTab(),
+          _ => ProfileTab(
               user: _user,
               sessionEmail: _sessionEmail,
               onLogout: _logout,
             ),
-          ],
-        ),
+        },
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,

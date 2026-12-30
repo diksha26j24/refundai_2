@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "id": "online-shopping",
+      "title": "Online Shopping",
+      "description": "Returns, replacements, and delivery problems for online orders.",
+      "icon": "shopping_bag_rounded",
+      "color": "blue",
+      "topics": [
+        {
+          "id": "return-window-basics",
+          "title": "Return window basics",
+          "summary": "Check timelines and condition rules before you request a return.",
+          "readMinutes": 2,
+          "content": [
+            "A return window is the period in which a seller accepts a return. It often starts from delivery, not from the order date, and can differ for sale items, personal care products, and electronics.",
+            "Before opening a return, confirm the item's condition rules and whether you need original packaging. Submit the request inside the window and save the confirmation message or ticket number."
+          ],
+          "keyPoints": [
+            "Check the return window from the delivery date.",
+            "Confirm condition, packaging, and tag requirements.",
+            "Keep the return request confirmation and pickup receipt."
+          ],
+          "reminder": "Take a photo of the item and packaging before handing it back for return."
+        },
+        {
+          "id": "damaged-or-wrong-item",
+          "title": "Damaged or wrong item",
+          "summary": "What to do when your order arrives damaged or incorrect.",
+          "readMinutes": 2,
+          "content": [
+            "Report a damaged or wrong item as soon as you notice it. Open the parcel safely, keep the packaging, and capture clear photos or a short video showing the issue and the shipping label.",
+            "Ask the seller to confirm the next step in writing: replacement, repair, or refund. Note who will pay for return shipping and the expected pickup date."
+          ],
+          "keyPoints": [
+            "Photograph the item, packaging, and shipping label.",
+            "Report the issue promptly through official support.",
+            "Get the resolution and return-shipping terms in writing."
+          ],
+          "reminder": "Keep the original packaging until the replacement or refund is complete."
+        },
+        {
+          "id": "refund-delays",
+          "title": "Refund delays",
+          "summary": "Follow up when a promised refund has not arrived.",
+          "readMinutes": 2,
+          "content": [
+            "Refunds can pass through the seller, payment gateway, and your bank. A seller may say the refund is processed while your bank still needs time to post it.",
+            "Follow up with your order ID and refund reference number. Ask for the refund transaction ID and the date it was sent. If the promised date has passed, escalate through the seller's grievance channel and keep every reply."
+          ],
+          "keyPoints": [
+            "Wait for the promised timeline, then follow up in writing.",
+            "Ask for the refund transaction or reference number.",
+            "Escalate through official channels if the deadline is missed."
+          ],
+          "reminder": "A refund is complete only when the money appears in your account."
+        }
+      ]
+    },
+    {
+      "id": "travel-bookings",
+      "title": "Travel & Bookings",
+      "description": "Tickets, hotels, cancellations, and service fees.",
+      "icon": "flight_takeoff_rounded",
+      "color": "teal",
+      "topics": [
+        {
+          "id": "cancellation-charges",
+          "title": "Cancellation charges",
+          "summary": "Understand cancellation windows and non-refundable fees.",
+          "readMinutes": 2,
+          "content": [
+            "Travel and booking providers usually apply different charges depending on when you cancel. A fare may be refundable except for a stated fee, or it may be non-refundable apart from taxes and surcharges.",
+            "Read the cancellation policy before paying and check the cancellation summary carefully. Keep the cancellation confirmation showing the amount deducted and the refundable balance."
+          ],
+          "keyPoints": [
+            "Check the cancellation window and fee before booking.",
+            "Review the cancellation summary before confirming.",
+            "Save the cancellation confirmation and refund breakdown."
+          ],
+          "reminder": "Ask for the fee breakdown in writing so you know what is deducted and why."
+        },
+        {
+          "id": "delayed-or-cancelled-trips",
+          "title": "Delayed or cancelled trips",
+          "summary": "Know your options when a provider cancels or changes a booking.",
+          "readMinutes": 2,
+          "content": [
+            "When a provider cancels or significantly changes a booking, ask what alternatives are available: a full refund, a rescheduled service, or a credit note. The options depend on the provider's policy and the reason for the change.",
+            "Get the provider's cancellation notice and keep receipts for any extra costs. Do not accept a credit note if you were promised a refund in writing."
+          ],
+          "keyPoints": [
+            "Ask for the available refund or rebooking options.",
+            "Keep the cancellation notice and all extra-cost receipts.",
+            "Confirm the refund amount and timeline in writing."
+          ],
+          "reminder": "A written promise of a refund should name the amount and expected date."
+        }
+      ]
+    },
+    {
+      "id": "bills-subscriptions",
+      "title": "Bills & Subscriptions",
+      "description": "Recurring charges, auto-renewals, and billing mistakes.",
+      "icon": "subscriptions_rounded",
+      "color": "amber",
+      "topics": [
+        {
+          "id": "unexpected-auto-renewals",
+          "title": "Unexpected auto-renewals",
+          "summary": "Spot renewal charges and ask for a clear cancellation record.",
+          "readMinutes": 2,
+          "content": [
+            "Subscriptions often renew automatically unless you cancel before the renewal date. A free trial can also turn into a paid plan if you do not cancel in time.",
+            "Check the renewal terms and cancel through the same official channel if you do not want the service. Save the cancellation confirmation so there is no doubt about when you cancelled."
+          ],
+          "keyPoints": [
+            "Check renewal dates and notice periods before signing up.",
+            "Cancel through the official app, website, or support channel.",
+            "Keep the cancellation confirmation or ticket number."
+          ],
+          "reminder": "A cancellation is safer when you have a confirmation showing the date and time."
+        },
+        {
+          "id": "duplicate-or-wrong-charges",
+          "title": "Duplicate or wrong charges",
+          "summary": "Dispute a charge with your bill and payment proof.",
+          "readMinutes": 2,
+          "content": [
+            "A duplicate or incorrect charge should be raised with the service provider first. Share your invoice, payment receipt, and a screenshot of the charge so the support team can trace it.",
+            "If the provider cannot resolve it, contact your bank or payment service through its official dispute process. Keep a written record of every step and reference number."
+          ],
+          "keyPoints": [
+            "Match the charge against your invoice and payment receipt.",
+            "Raise a written dispute with the provider first.",
+            "Use the official bank dispute process if it remains unresolved."
+          ],
+          "reminder": "Never share your card PIN, CVV, OTP, or full password while disputing a charge."
+        }
+      ]
+    },
+    {
+      "id": "scams-safety",
+      "title": "Scams & Safety",
+      "description": "Refund scams, fake links, and safe complaint habits.",
+      "icon": "shield_rounded",
+      "color": "red",
+      "topics": [
+        {
+          "id": "fake-refund-links",
+          "title": "Fake refund links",
+          "summary": "Avoid links and callers that promise fast refunds.",
+          "readMinutes": 2,
+          "content": [
+            "Refund scams often arrive as a message, email, or call claiming your refund is ready. The link may look close to a real brand, but it usually leads to a fake form that asks for personal or payment details.",
+            "Do not open unexpected refund links. Go to the official app or website yourself, or call the support number printed on your invoice. Check the refund status from your own account."
+          ],
+          "keyPoints": [
+            "Open the official app or website instead of a message link.",
+            "Check refund status from your own account or invoice.",
+            "Report suspicious messages to the real provider."
+          ],
+          "reminder": "A genuine refund does not need you to click a link in an unexpected message."
+        },
+        {
+          "id": "otp-and-fee-requests",
+          "title": "OTP and fee requests",
+          "summary": "Why no genuine refund needs an OTP or advance fee.",
+          "readMinutes": 2,
+          "content": [
+            "An OTP is a one-time security code for you, not for a support agent. Sharing it can let someone approve a payment or log in to your account. A real refund never requires an OTP, PIN, password, or card CVV.",
+            "Be equally careful with requests to pay a processing fee, tax, or deposit to release a refund. That is a common scam pattern. Stop the conversation and contact the provider through an official channel."
+          ],
+          "keyPoints": [
+            "Never share an OTP, PIN, password, CVV, or screen access.",
+            "Never pay a fee or deposit to release a refund.",
+            "End the call and verify through official support."
+          ],
+          "reminder": "A genuine refund never asks for an OTP, PIN, password, or release fee."
+        },
+        {
+          "id": "safe-complaint-habits",
+          "title": "Safe complaint habits",
+          "summary": "Keep records and use official support channels.",
+          "readMinutes": 2,
+          "content": [
+            "Good records make a complaint easier to resolve. Keep the order ID, invoice, payment proof, delivery details, and a short timeline of what happened. Write to support using the official email, chat, or grievance form.",
+            "Stay factual and avoid sharing more personal information than needed. Save the complaint reference number and ask for the next step, the responsible team, and a response date."
+          ],
+          "keyPoints": [
+            "Keep invoices, order IDs, and a short written timeline.",
+            "Use official support channels and complaint forms.",
+            "Ask for a reference number and a response date."
+          ],
+          "reminder": "A calm, factual complaint with documents is easier to track and escalate."
+        }
+      ]
+    }
+  ]
+}

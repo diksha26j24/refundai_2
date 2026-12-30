@@ -1,54 +1,250 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../models/refund_feature.dart';
+import '../models/refund_category.dart';
+import '../services/content_repository.dart';
 import '../theme/app_spacing.dart';
+import '../widgets/app_button.dart';
 import '../widgets/app_card.dart';
-import 'feature_detail_screen.dart';
+import '../widgets/app_section_header.dart';
+import 'topic_detail_screen.dart';
 
-class LearnTab extends StatelessWidget {
+class LearnTab extends StatefulWidget {
   const LearnTab({super.key});
+
+  @override
+  State<LearnTab> createState() => _LearnTabState();
+}
+
+class _LearnTabState extends State<LearnTab> {
+  final ContentRepository _repository = const ContentRepository();
+  late Future<List<RefundCategory>> _categoriesFuture;
+  String? _selectedCategoryId;
+
+  @override
+  void initState() {
+    super.initState();
+    _categoriesFuture = _repository.loadCategories();
+  }
+
+  void _reload() {
+    setState(() {
+      _categoriesFuture = _repository.loadCategories();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    return ListView(
-      padding: AppSpacing.screenPadding,
-      children: [
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Learning hub', style: textTheme.headlineSmall),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  'Short offline guides to help you understand refunds, know your rights, and avoid scams.',
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
+    return FutureBuilder<List<RefundCategory>>(
+      future: _categoriesFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) {
+          return _ContentMessage(
+            icon: Icons.error_outline_rounded,
+            title: 'Could not load local content',
+            message: 'The offline refund awareness content could not be read.',
+            actionLabel: 'Try again',
+            onAction: _reload,
+          );
+        }
+
+        final categories = snapshot.data ?? const <RefundCategory>[];
+        if (categories.isEmpty) {
+          return _ContentMessage(
+            icon: Icons.category_outlined,
+            title: 'No categories yet',
+            message: 'Local refund categories will appear here when content is available.',
+            actionLabel: 'Reload content',
+            onAction: _reload,
+          );
+        }
+
+        final selectedCategory = categories.firstWhere(
+          (category) => category.id == _selectedCategoryId,
+          orElse: () => categories.first,
+        );
+
+        return ListView(
+          padding: AppSpacing.screenPadding,
+          children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Refund awareness', style: textTheme.headlineSmall),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      'Choose a category, then open a topic. All content is stored locally on your device.',
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    AppSectionHeader(
+                      title: 'Categories',
+                      subtitle: '${categories.length} categories with offline topics',
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final columns = constraints.maxWidth >= 560 ? 4 : 2;
+                        return GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: categories.length,
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: columns,
+                            crossAxisSpacing: AppSpacing.sm + 2,
+                            mainAxisSpacing: AppSpacing.sm + 2,
+                            mainAxisExtent: 148,
+                          ),
+                          itemBuilder: (context, index) {
+                            final category = categories[index];
+                            return _CategoryCard(
+                              category: category,
+                              selected: category.id == selectedCategory.id,
+                              onTap: () {
+                                setState(() {
+                                  _selectedCategoryId = category.id;
+                                });
+                              },
+                            );
+                          },
+                        );
+                      },
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    AppSectionHeader(
+                      title: selectedCategory.title,
+                      subtitle: selectedCategory.description,
+                      trailing: Text(
+                        '${selectedCategory.topics.length} topics',
+                        style: textTheme.labelMedium?.copyWith(
+                          color: colors.primary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    for (var index = 0; index < selectedCategory.topics.length; index++) ...[
+                      _TopicCard(
+                        category: selectedCategory,
+                        topic: selectedCategory.topics[index],
+                      ),
+                      if (index < selectedCategory.topics.length - 1)
+                        const SizedBox(height: AppSpacing.sm + 4),
+                    ],
+                  ],
                 ),
-                const SizedBox(height: AppSpacing.lg),
-                for (var index = 0; index < refundFeatures.length; index++) ...[
-                  _LearnCard(feature: refundFeatures[index]),
-                  if (index < refundFeatures.length - 1)
-                    const SizedBox(height: AppSpacing.sm + 4),
-                ],
-              ],
+              ),
             ),
-          ),
-        ),
-      ],
+          ],
+        );
+      },
     );
   }
 }
 
-class _LearnCard extends StatelessWidget {
-  const _LearnCard({required this.feature});
+class _CategoryCard extends StatelessWidget {
+  const _CategoryCard({
+    required this.category,
+    required this.selected,
+    required this.onTap,
+  });
 
-  final RefundFeature feature;
+  final RefundCategory category;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Material(
+      key: ValueKey('category-${category.id}'),
+      color: selected ? colors.primaryContainer : colors.surface,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        side: BorderSide(
+          color: selected
+              ? colors.primary
+              : colors.outlineVariant.withValues(alpha: 0.6),
+          width: selected ? 1.8 : 1,
+        ),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.sm + 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    decoration: BoxDecoration(
+                      color: category.accentColor.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                    ),
+                    child: Icon(
+                      category.icon,
+                      size: AppSizes.iconMd,
+                      color: category.accentColor,
+                    ),
+                  ),
+                  if (selected)
+                    Icon(
+                      Icons.check_circle_rounded,
+                      size: AppSizes.iconSm,
+                      color: colors.primary,
+                    ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  category.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.titleSmall?.copyWith(
+                    color: selected ? colors.onPrimaryContainer : colors.onSurface,
+                  ),
+                ),
+              ),
+              Text(
+                '${category.topics.length} topics',
+                style: textTheme.labelSmall?.copyWith(
+                  color: selected
+                      ? colors.onPrimaryContainer.withValues(alpha: 0.78)
+                      : colors.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TopicCard extends StatelessWidget {
+  const _TopicCard({
+    required this.category,
+    required this.topic,
+  });
+
+  final RefundCategory category;
+  final RefundTopic topic;
 
   @override
   Widget build(BuildContext context) {
@@ -56,10 +252,14 @@ class _LearnCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return AppCard(
+      key: ValueKey('topic-${topic.id}'),
       onTap: () {
         Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => FeatureDetailScreen(feature: feature),
+            builder: (_) => TopicDetailScreen(
+              category: category,
+              topic: topic,
+            ),
           ),
         );
       },
@@ -69,13 +269,13 @@ class _LearnCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(AppSpacing.sm + 2),
             decoration: BoxDecoration(
-              color: feature.accentColor.withValues(alpha: 0.14),
+              color: category.accentColor.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Icon(
-              feature.icon,
-              size: AppSizes.iconMd + 2,
-              color: feature.accentColor,
+              category.icon,
+              size: AppSizes.iconMd,
+              color: category.accentColor,
             ),
           ),
           const SizedBox(width: AppSpacing.md),
@@ -83,13 +283,30 @@ class _LearnCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(feature.title, style: textTheme.titleMedium),
+                Text(topic.title, style: textTheme.titleMedium),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  feature.subtitle,
+                  topic.summary,
                   style: textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
                   ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.schedule_rounded,
+                      size: 14,
+                      color: colors.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Text(
+                      '${topic.readMinutes} min read',
+                      style: textTheme.labelSmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -103,6 +320,62 @@ class _LearnCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ContentMessage extends StatelessWidget {
+  const _ContentMessage({
+    required this.icon,
+    required this.title,
+    required this.message,
+    required this.actionLabel,
+    required this.onAction,
+  });
+
+  final IconData icon;
+  final String title;
+  final String message;
+  final String actionLabel;
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Center(
+      child: SingleChildScrollView(
+        padding: AppSpacing.screenPadding,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
+          child: AppCard(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: AppSizes.iconLg + 8, color: colors.onSurfaceVariant),
+                const SizedBox(height: AppSpacing.md),
+                Text(title, textAlign: TextAlign.center, style: textTheme.titleLarge),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                AppButton(
+                  label: actionLabel,
+                  onPressed: onAction,
+                  expanded: false,
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
