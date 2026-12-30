@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [1a9778f] - 2026-12-30 18:28:45 IST
+
+- **Progression**: `ed76126` --> `234970a` --> `1a9778f`
+- **Old Commit Hash**: `ed76126` (changelog commit: `234970a`)
+- **New Commit Hash**: `1a9778f`
+- **Timestamp (IST)**: `2026-12-30 18:28:45 IST`
+- **Commit Message**: `feat: harden local storage validation and persistence`
+
+### Progression Summary
+Hardened LocalStore reads with safe defaults for malformed, missing, invalid, or mistyped session, account, bookmark, progress, quiz, and preference data.
+Filtered corrupt stored entries while preserving valid accounts, bookmarks, completed topics, quiz history, and profile updates.
+Added validation for session emails, account registration, profile edits, quiz results, and theme and text-size settings.
+Added local storage tests for safe defaults, mixed valid and invalid records, full persistence, and an app restart flow across all saved data types.
+
+### Keylogger Report
+Only the labelled synthetic sample log is tracked; no real keystroke data was added.
+Real local keylogger logs remain ignored and were not read or committed.
+No keylogger source was executed or compiled for this commit.
+
+---
+
 ## [ed76126] - 2026-12-30 18:20:17 IST
 
 - **Progression**: `5115201` --> `0097add` --> `ed76126`
