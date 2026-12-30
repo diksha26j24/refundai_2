@@ -1,13 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rainwater_calculator/app.dart';
+import 'package:refundia/app.dart';
 
 void main() {
-  testWidgets('App shell renders navigation', (tester) async {
-    await tester.pumpWidget(const RainWaterApp());
-    expect(find.text('RainWater'), findsOneWidget);
-    expect(find.text('Calculate'), findsOneWidget);
-    expect(find.text('History'), findsOneWidget);
-    expect(find.text('Guide'), findsOneWidget);
+  testWidgets('Refundia basic app renders', (tester) async {
+    await tester.pumpWidget(const RefundiaApp());
+
+    expect(find.text('Refundia'), findsWidgets);
+    expect(find.text('Offline Refund Awareness & Education'), findsOneWidget);
   });
 }

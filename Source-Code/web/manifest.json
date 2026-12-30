@@ -1,11 +1,11 @@
 {
-    "name": "rainwater_calculator",
-    "short_name": "rainwater_calculator",
+    "name": "Refundia",
+    "short_name": "Refundia",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#2F6BFF",
+    "theme_color": "#2F6BFF",
+    "description": "Refundia - offline refund awareness and education app.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

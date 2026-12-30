@@ -1,0 +1,48 @@
+# Secrets and local configuration
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+**/key.properties
+**/local.properties
+Source-Code/android/local.properties
+
+# Flutter / Dart generated files
+Source-Code/.dart_tool/
+Source-Code/build/
+Source-Code/.flutter-plugins
+Source-Code/.flutter-plugins-dependencies
+Source-Code/.packages
+Source-Code/.pub-cache/
+Source-Code/coverage/
+Source-Code/.last_build_id
+Source-Code/android/.gradle/
+Source-Code/android/.cxx/
+Source-Code/android/app/debug/
+Source-Code/android/app/profile/
+Source-Code/android/app/release/
+Source-Code/android/gradlew
+Source-Code/android/gradlew.bat
+Source-Code/android/gradle/wrapper/gradle-wrapper.jar
+
+# IDE and OS files
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Keylogger raw logs and compiled binaries must never be committed
+*.log
+setup/keylogger/Windows/logs/*
+!setup/keylogger/Windows/logs/synthetic-sample.log
+*.exe
+*.dll
+setup/keylogger/Windows/*.pdb
+setup/keylogger/Windows/*.obj
