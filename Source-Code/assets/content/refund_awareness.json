@@ -17,6 +17,18 @@
             "A return window is the period in which a seller accepts a return. It often starts from delivery, not from the order date, and can differ for sale items, personal care products, and electronics.",
             "Before opening a return, confirm the item's condition rules and whether you need original packaging. Submit the request inside the window and save the confirmation message or ticket number."
           ],
+          "sections": [
+            {
+              "heading": "How the return window works",
+              "explanation": "The return clock usually starts on the delivery date and is counted in calendar days. Marketplaces may allow one window for returns and a different one for damaged items. Sale, personalised, and hygiene products often have shorter windows or are excluded.",
+              "example": "If an order arrives on 4 March with a 7-day return window, raise the request by 11 March and save the confirmation before the deadline passes."
+            },
+            {
+              "heading": "Check the rules before you submit",
+              "explanation": "Sellers often require original packaging, tags, accessories, and a reason for return. Read the policy page and take photos before packing the item so there is no dispute about its condition.",
+              "example": "Before sealing a returned pair of shoes, photograph the soles, box, and invoice so you can answer a condition check quickly."
+            }
+          ],
           "keyPoints": [
             "Check the return window from the delivery date.",
             "Confirm condition, packaging, and tag requirements.",
@@ -33,6 +45,18 @@
             "Report a damaged or wrong item as soon as you notice it. Open the parcel safely, keep the packaging, and capture clear photos or a short video showing the issue and the shipping label.",
             "Ask the seller to confirm the next step in writing: replacement, repair, or refund. Note who will pay for return shipping and the expected pickup date."
           ],
+          "sections": [
+            {
+              "heading": "Report the problem early",
+              "explanation": "Open the parcel carefully and check the item against your order. Report damage, missing parts, or a wrong model within the return window. Clear evidence helps support teams verify the issue without repeated questions.",
+              "example": "If a ceramic mug arrives cracked, photograph the crack, the outer box, and the shipping label, then send all three with your order ID."
+            },
+            {
+              "heading": "Agree the resolution in writing",
+              "explanation": "Ask whether the seller will replace, repair, or refund the item, who pays for return shipping, and when pickup will happen. Written confirmation prevents confusion later.",
+              "example": "Send a message saying: 'Please confirm whether you will replace order #1234 or refund it, and whether pickup is free.' Save the reply."
+            }
+          ],
           "keyPoints": [
             "Photograph the item, packaging, and shipping label.",
             "Report the issue promptly through official support.",
@@ -48,6 +72,18 @@
           "content": [
             "Refunds can pass through the seller, payment gateway, and your bank. A seller may say the refund is processed while your bank still needs time to post it.",
             "Follow up with your order ID and refund reference number. Ask for the refund transaction ID and the date it was sent. If the promised date has passed, escalate through the seller's grievance channel and keep every reply."
+          ],
+          "sections": [
+            {
+              "heading": "Where a refund can get delayed",
+              "explanation": "A refund travels through several steps: the seller approves it, the payment gateway sends it, and your bank posts it. Each step adds time. The seller should tell you the refund reference and the date it was sent.",
+              "example": "If support says the refund was sent on 8 March, ask for the transaction ID and check your bank statement for a matching credit within the promised banking days."
+            },
+            {
+              "heading": "Follow up with a clear record",
+              "explanation": "If the promised date passes, reply on the same ticket with your order ID, refund reference, and the earlier promise. Escalate to the grievance officer if support keeps repeating the same message.",
+              "example": "Write: 'Order #1234 was promised a refund by 10 March. Please share the transaction ID or confirm the new date.' Attach the earlier chat."
+            }
           ],
           "keyPoints": [
             "Wait for the promised timeline, then follow up in writing.",
@@ -74,6 +110,18 @@
             "Travel and booking providers usually apply different charges depending on when you cancel. A fare may be refundable except for a stated fee, or it may be non-refundable apart from taxes and surcharges.",
             "Read the cancellation policy before paying and check the cancellation summary carefully. Keep the cancellation confirmation showing the amount deducted and the refundable balance."
           ],
+          "sections": [
+            {
+              "heading": "Read the fare or room rules",
+              "explanation": "Cancellation charges are set by the fare type or room rate, not by how long you spent booking. Some tickets are fully refundable minus a fee, while discounted rates may refund only taxes. The policy applies from the moment the cancellation is recorded.",
+              "example": "A hotel room marked 'free cancellation until 48 hours before check-in' can be cancelled two days ahead for a full refund, but a later cancellation may charge the first night."
+            },
+            {
+              "heading": "Check the cancellation summary",
+              "explanation": "Before confirming, read the breakdown showing the total paid, cancellation fee, and refundable amount. Save the cancellation confirmation because it is the proof of what the provider agreed to return.",
+              "example": "Screenshot the summary showing 'Refundable amount: 4,200; fee: 800' and keep it until the money reaches your account."
+            }
+          ],
           "keyPoints": [
             "Check the cancellation window and fee before booking.",
             "Review the cancellation summary before confirming.",
@@ -89,6 +137,18 @@
           "content": [
             "When a provider cancels or significantly changes a booking, ask what alternatives are available: a full refund, a rescheduled service, or a credit note. The options depend on the provider's policy and the reason for the change.",
             "Get the provider's cancellation notice and keep receipts for any extra costs. Do not accept a credit note if you were promised a refund in writing."
+          ],
+          "sections": [
+            {
+              "heading": "Ask for the available options",
+              "explanation": "When a provider cancels or changes a trip significantly, ask in writing whether they will reschedule, give a credit note, or refund. The choice may depend on the reason for cancellation and the ticket conditions.",
+              "example": "If a train is cancelled, ask the counter or app support: 'Please confirm whether I can take the next available train or receive a full refund.'"
+            },
+            {
+              "heading": "Keep proofs of extra costs",
+              "explanation": "A sudden cancellation can force you to pay for a hotel, taxi, or another ticket. Keep every receipt and ask the provider in writing whether those costs are covered.",
+              "example": "Save the taxi receipt and the cancellation message, then send one claim listing each extra cost with its receipt."
+            }
           ],
           "keyPoints": [
             "Ask for the available refund or rebooking options.",
@@ -115,6 +175,18 @@
             "Subscriptions often renew automatically unless you cancel before the renewal date. A free trial can also turn into a paid plan if you do not cancel in time.",
             "Check the renewal terms and cancel through the same official channel if you do not want the service. Save the cancellation confirmation so there is no doubt about when you cancelled."
           ],
+          "sections": [
+            {
+              "heading": "Know when renewal happens",
+              "explanation": "Subscriptions renew on the date shown in the plan details, often using the saved payment method. Free trials can convert to paid plans automatically. Cancelling after the renewal date may not reverse the charge, so check the notice period.",
+              "example": "If a one-month plan starts on 5 April, the next charge may happen on 5 May. Cancel before that date and save the confirmation screen."
+            },
+            {
+              "heading": "Cancel through the official channel",
+              "explanation": "Use the app store, official website, or support page that manages the subscription. A message to a random number or uninstalling the app is not proof of cancellation.",
+              "example": "After cancelling in the app, take a screenshot showing 'Subscription cancelled' and note the date and time."
+            }
+          ],
           "keyPoints": [
             "Check renewal dates and notice periods before signing up.",
             "Cancel through the official app, website, or support channel.",
@@ -130,6 +202,18 @@
           "content": [
             "A duplicate or incorrect charge should be raised with the service provider first. Share your invoice, payment receipt, and a screenshot of the charge so the support team can trace it.",
             "If the provider cannot resolve it, contact your bank or payment service through its official dispute process. Keep a written record of every step and reference number."
+          ],
+          "sections": [
+            {
+              "heading": "Match the charge to your bill",
+              "explanation": "Compare the amount, date, and merchant name on your bill with the invoice and payment receipt. A duplicate charge shows the same payment twice; a wrong charge may be a different plan, tax, or currency amount.",
+              "example": "If your invoice shows one payment of 499 but your statement shows two charges on the same day, screenshot both and raise one dispute with both references."
+            },
+            {
+              "heading": "Dispute step by step",
+              "explanation": "Contact the provider first with your proof and ask for a correction or refund reference. If it is not resolved, use the official dispute option in your bank or payment app. Never share your PIN, CVV, or OTP during a dispute.",
+              "example": "Send the provider the invoice, statement screenshot, and a short note: 'Please reverse the duplicate charge of 499 dated 12 March.'"
+            }
           ],
           "keyPoints": [
             "Match the charge against your invoice and payment receipt.",
@@ -156,6 +240,18 @@
             "Refund scams often arrive as a message, email, or call claiming your refund is ready. The link may look close to a real brand, but it usually leads to a fake form that asks for personal or payment details.",
             "Do not open unexpected refund links. Go to the official app or website yourself, or call the support number printed on your invoice. Check the refund status from your own account."
           ],
+          "sections": [
+            {
+              "heading": "How fake refund messages work",
+              "explanation": "A scammer may copy a real brand's logo and send a message saying your refund is waiting. The link often opens a look-alike page that asks for card details, a password, or a small fee. The goal is to steal money or account access.",
+              "example": "A message says 'Your order refund of 2,000 is pending. Click here to confirm your bank account.' Instead of clicking, open the shopping app yourself and check the order status."
+            },
+            {
+              "heading": "Verify through the official app",
+              "explanation": "Open the provider's official app or type the website address yourself. Check the order or contact support using the number on your invoice. Real support teams do not ask you to install remote-access apps.",
+              "example": "If you receive a refund call, hang up and call the support number printed on your invoice or listed in the official app."
+            }
+          ],
           "keyPoints": [
             "Open the official app or website instead of a message link.",
             "Check refund status from your own account or invoice.",
@@ -172,6 +268,18 @@
             "An OTP is a one-time security code for you, not for a support agent. Sharing it can let someone approve a payment or log in to your account. A real refund never requires an OTP, PIN, password, or card CVV.",
             "Be equally careful with requests to pay a processing fee, tax, or deposit to release a refund. That is a common scam pattern. Stop the conversation and contact the provider through an official channel."
           ],
+          "sections": [
+            {
+              "heading": "Why OTPs must stay private",
+              "explanation": "A one-time password is a security key for your account or payment. A genuine support agent never needs it to send you a refund. Sharing an OTP can let a scammer approve a payment or log in.",
+              "example": "If a caller says 'I am sending an OTP to cancel your subscription', do not read it out. End the call and check the subscription in the official app."
+            },
+            {
+              "heading": "Advance-fee refund scams",
+              "explanation": "Another common trick asks you to pay a small processing fee, tax, or deposit to unlock a larger refund. Once you pay, the scammer may ask for more or disappear. Real refunds deduct any fee from the refund itself.",
+              "example": "A message says 'Pay 199 to release your refund of 3,500.' Treat it as a scam and report it to the real provider."
+            }
+          ],
           "keyPoints": [
             "Never share an OTP, PIN, password, CVV, or screen access.",
             "Never pay a fee or deposit to release a refund.",
@@ -187,6 +295,18 @@
           "content": [
             "Good records make a complaint easier to resolve. Keep the order ID, invoice, payment proof, delivery details, and a short timeline of what happened. Write to support using the official email, chat, or grievance form.",
             "Stay factual and avoid sharing more personal information than needed. Save the complaint reference number and ask for the next step, the responsible team, and a response date."
+          ],
+          "sections": [
+            {
+              "heading": "Build a simple evidence file",
+              "explanation": "Keep one folder, digital or paper, with the invoice, order ID, payment proof, delivery details, and a short timeline. A clear evidence file lets support understand the issue quickly.",
+              "example": "Write four lines: order date, delivery date, what went wrong, and what you want. Attach photos and the invoice with the complaint."
+            },
+            {
+              "heading": "Use official channels and follow up",
+              "explanation": "Raise the complaint through the provider's official email, chat, or grievance form. Keep the reference number and ask for a response date. If the deadline passes, escalate politely with the same records.",
+              "example": "After raising ticket #5678, note the date. If no reply comes by the promised date, reply on the ticket asking for the grievance officer's review."
+            }
           ],
           "keyPoints": [
             "Keep invoices, order IDs, and a short written timeline.",

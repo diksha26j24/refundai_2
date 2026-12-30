@@ -2,6 +2,26 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 
+class TopicSection {
+  const TopicSection({
+    required this.heading,
+    required this.explanation,
+    required this.example,
+  });
+
+  final String heading;
+  final String explanation;
+  final String example;
+
+  factory TopicSection.fromJson(Map<String, dynamic> json) {
+    return TopicSection(
+      heading: json['heading'] as String? ?? '',
+      explanation: json['explanation'] as String? ?? '',
+      example: json['example'] as String? ?? '',
+    );
+  }
+}
+
 class RefundTopic {
   const RefundTopic({
     required this.id,
@@ -9,6 +29,7 @@ class RefundTopic {
     required this.summary,
     required this.readMinutes,
     required this.content,
+    required this.sections,
     required this.keyPoints,
     required this.reminder,
   });
@@ -18,16 +39,25 @@ class RefundTopic {
   final String summary;
   final int readMinutes;
   final List<String> content;
+  final List<TopicSection> sections;
   final List<String> keyPoints;
   final String reminder;
 
   factory RefundTopic.fromJson(Map<String, dynamic> json) {
+    final rawSections = json['sections'];
     return RefundTopic(
       id: json['id'] as String? ?? '',
       title: json['title'] as String? ?? 'Untitled topic',
       summary: json['summary'] as String? ?? '',
       readMinutes: (json['readMinutes'] as num?)?.toInt() ?? 2,
       content: _stringList(json['content']),
+      sections: rawSections is List
+          ? rawSections
+              .whereType<Map<String, dynamic>>()
+              .map(TopicSection.fromJson)
+              .where((section) => section.heading.isNotEmpty && section.explanation.isNotEmpty)
+              .toList()
+          : const [],
       keyPoints: _stringList(json['keyPoints']),
       reminder: json['reminder'] as String? ?? '',
     );

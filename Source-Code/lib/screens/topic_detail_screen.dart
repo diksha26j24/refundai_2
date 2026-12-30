@@ -10,16 +10,31 @@ class TopicDetailScreen extends StatelessWidget {
   const TopicDetailScreen({
     super.key,
     required this.category,
-    required this.topic,
+    required this.topicIndex,
   });
 
   final RefundCategory category;
-  final RefundTopic topic;
+  final int topicIndex;
+
+  RefundTopic get topic => category.topics[topicIndex];
+
+  void _openTopic(BuildContext context, int index) {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => TopicDetailScreen(
+          category: category,
+          topicIndex: index,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final hasPrevious = topicIndex > 0;
+    final hasNext = topicIndex < category.topics.length - 1;
 
     return Scaffold(
       appBar: AppBar(
@@ -90,23 +105,44 @@ class TopicDetailScreen extends StatelessWidget {
                       ),
                       const _MetaChip(
                         icon: Icons.offline_bolt_rounded,
-                        label: 'Stored locally',
+                        label: 'Available offline',
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.lg),
-                  AppCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        for (var index = 0; index < topic.content.length; index++) ...[
-                          Text(topic.content[index], style: textTheme.bodyLarge),
-                          if (index < topic.content.length - 1)
-                            const SizedBox(height: AppSpacing.md),
+                  if (topic.content.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.lg),
+                    const AppSectionHeader(title: 'Overview'),
+                    const SizedBox(height: AppSpacing.sm),
+                    AppCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (var index = 0; index < topic.content.length; index++) ...[
+                            Text(topic.content[index], style: textTheme.bodyLarge),
+                            if (index < topic.content.length - 1)
+                              const SizedBox(height: AppSpacing.md),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
-                  ),
+                  ],
+                  if (topic.sections.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.lg),
+                    const AppSectionHeader(
+                      title: 'Explanation & examples',
+                      subtitle: 'Understand the rule, then see how it applies in practice',
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    for (var index = 0; index < topic.sections.length; index++) ...[
+                      _ExplanationCard(
+                        section: topic.sections[index],
+                        number: index + 1,
+                        accentColor: category.accentColor,
+                      ),
+                      if (index < topic.sections.length - 1)
+                        const SizedBox(height: AppSpacing.sm + 4),
+                    ],
+                  ],
                   if (topic.keyPoints.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.lg),
                     const AppSectionHeader(title: 'Key points'),
@@ -169,10 +205,32 @@ class TopicDetailScreen extends StatelessWidget {
                       ),
                     ),
                   ],
+                  if (category.topics.length > 1) ...[
+                    const SizedBox(height: AppSpacing.lg),
+                    const AppSectionHeader(title: 'Continue reading'),
+                    const SizedBox(height: AppSpacing.sm),
+                    if (hasPrevious) ...[
+                      AppButton(
+                        key: const ValueKey('previous-topic'),
+                        label: 'Previous: ${category.topics[topicIndex - 1].title}',
+                        icon: Icons.arrow_back_rounded,
+                        variant: AppButtonVariant.secondary,
+                        onPressed: () => _openTopic(context, topicIndex - 1),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                    ],
+                    if (hasNext)
+                      AppButton(
+                        key: const ValueKey('next-topic'),
+                        label: 'Next: ${category.topics[topicIndex + 1].title}',
+                        icon: Icons.arrow_forward_rounded,
+                        onPressed: () => _openTopic(context, topicIndex + 1),
+                      ),
+                  ],
                   const SizedBox(height: AppSpacing.lg),
                   AppButton(
                     label: 'Back to categories',
-                    icon: Icons.arrow_back_rounded,
+                    icon: Icons.grid_view_rounded,
                     variant: AppButtonVariant.secondary,
                     onPressed: () => Navigator.of(context).pop(),
                   ),
@@ -181,6 +239,97 @@ class TopicDetailScreen extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ExplanationCard extends StatelessWidget {
+  const _ExplanationCard({
+    required this.section,
+    required this.number,
+    required this.accentColor,
+  });
+
+  final TopicSection section;
+  final int number;
+  final Color accentColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 26,
+                height: 26,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: accentColor.withValues(alpha: 0.14),
+                  shape: BoxShape.circle,
+                ),
+                child: Text(
+                  '$number',
+                  style: textTheme.labelMedium?.copyWith(color: accentColor),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Text(section.heading, style: textTheme.titleMedium),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(section.explanation, style: textTheme.bodyLarge),
+          if (section.example.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.md),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                color: accentColor.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                border: Border.all(color: accentColor.withValues(alpha: 0.22)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.lightbulb_outline_rounded,
+                        size: AppSizes.iconSm,
+                        color: accentColor,
+                      ),
+                      const SizedBox(width: AppSpacing.xs + 2),
+                      Text(
+                        'Practical example',
+                        style: textTheme.labelMedium?.copyWith(color: accentColor),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xs + 2),
+                  Text(
+                    section.example,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: colors.onSurface,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

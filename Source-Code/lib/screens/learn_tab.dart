@@ -136,6 +136,7 @@ class _LearnTabState extends State<LearnTab> {
                       _TopicCard(
                         category: selectedCategory,
                         topic: selectedCategory.topics[index],
+                        topicIndex: index,
                       ),
                       if (index < selectedCategory.topics.length - 1)
                         const SizedBox(height: AppSpacing.sm + 4),
@@ -241,10 +242,12 @@ class _TopicCard extends StatelessWidget {
   const _TopicCard({
     required this.category,
     required this.topic,
+    required this.topicIndex,
   });
 
   final RefundCategory category;
   final RefundTopic topic;
+  final int topicIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -258,7 +261,7 @@ class _TopicCard extends StatelessWidget {
           MaterialPageRoute<void>(
             builder: (_) => TopicDetailScreen(
               category: category,
-              topic: topic,
+              topicIndex: topicIndex,
             ),
           ),
         );

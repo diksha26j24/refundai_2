@@ -47,8 +47,14 @@ void main() {
       expect(category.topics, isNotEmpty);
       for (final topic in category.topics) {
         expect(topic.content, isNotEmpty);
+        expect(topic.sections, isNotEmpty);
         expect(topic.keyPoints, isNotEmpty);
         expect(topic.reminder, isNotEmpty);
+        for (final section in topic.sections) {
+          expect(section.heading, isNotEmpty);
+          expect(section.explanation, isNotEmpty);
+          expect(section.example, isNotEmpty);
+        }
       }
     }
 
@@ -87,6 +93,60 @@ void main() {
 
     expect(find.text('Return window basics'), findsOneWidget);
     expect(find.text('OTP and fee requests'), findsNothing);
+  });
+
+  testWidgets('Topic detail shows headings, practical examples, and topic navigation', (tester) async {
+    await openLearnTab(tester);
+
+    await tester.tap(find.byKey(const ValueKey('topic-return-window-basics')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Return window basics'), findsOneWidget);
+    expect(find.text('Overview'), findsOneWidget);
+    expect(find.text('Explanation & examples'), findsOneWidget);
+    expect(find.text('How the return window works'), findsOneWidget);
+    expect(find.text('Practical example'), findsNWidgets(2));
+    expect(find.textContaining('If an order arrives on 4 March'), findsOneWidget);
+    expect(find.text('Available offline'), findsOneWidget);
+    expect(find.byKey(const ValueKey('previous-topic')), findsNothing);
+    expect(find.byKey(const ValueKey('next-topic')), findsOneWidget);
+
+    var nextButton = find.byKey(const ValueKey('next-topic'));
+    await tester.ensureVisible(nextButton);
+    await tester.pumpAndSettle();
+    await tester.tap(nextButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Damaged or wrong item'), findsOneWidget);
+    expect(find.text('Report the problem early'), findsOneWidget);
+    expect(find.byKey(const ValueKey('previous-topic')), findsOneWidget);
+
+    nextButton = find.byKey(const ValueKey('next-topic'));
+    await tester.ensureVisible(nextButton);
+    await tester.pumpAndSettle();
+    await tester.tap(nextButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Refund delays'), findsOneWidget);
+    expect(find.text('Where a refund can get delayed'), findsOneWidget);
+    expect(find.byKey(const ValueKey('next-topic')), findsNothing);
+
+    final previousButton = find.byKey(const ValueKey('previous-topic'));
+    await tester.ensureVisible(previousButton);
+    await tester.pumpAndSettle();
+    await tester.tap(previousButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Damaged or wrong item'), findsOneWidget);
+
+    final backButton = find.widgetWithText(OutlinedButton, 'Back to categories');
+    await tester.ensureVisible(backButton);
+    await tester.pumpAndSettle();
+    await tester.tap(backButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Refund awareness'), findsOneWidget);
+    expect(find.text('Damaged or wrong item'), findsOneWidget);
   });
 
   testWidgets('Every category opens its topics and topics navigate back', (tester) async {
