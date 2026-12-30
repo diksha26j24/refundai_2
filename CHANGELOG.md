@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [403f8d7] - 2026-12-30 15:27:35 IST
+
+- **Progression**: `97af72f` --> `a4472ba` --> `403f8d7`
+- **Old Commit Hash**: `97af72f` (changelog commit: `a4472ba`)
+- **New Commit Hash**: `403f8d7`
+- **Timestamp (IST)**: `2026-12-30 15:27:35 IST`
+- **Commit Message**: `feat: add offline refund quick reference cards`
+
+### Progression Summary
+Added eight offline refund awareness quick reference cards backed by a local JSON asset.
+Built a reference card list and detail viewer with short explanations, remember tips, progress, and previous/next navigation.
+Added dashboard entry navigation plus back-to-all-cards and back-to-dashboard flow.
+Added repository and widget tests covering offline content, card navigation, boundaries, and dashboard return.
+
+### Keylogger Report
+Only the labelled synthetic sample log is tracked; no real keystroke data was added.
+Real local keylogger logs remain ignored and were not read or committed.
+No keylogger source was executed or compiled for this commit.
+
+---
+
 ## [97af72f] - 2026-12-30 15:22:17 IST
 
 - **Progression**: `22b5d04` --> `dbcff41` --> `97af72f`
