@@ -12,6 +12,9 @@ abstract final class LocalStore {
   static const String _completedTopicsKey = 'completed_topics';
   static const String _lastQuizResultKey = 'last_quiz_result';
   static const String _quizHistoryKey = 'quiz_history';
+  static const String _themeModeKey = 'theme_mode';
+  static const String _textSizeKey = 'text_size';
+  static const String _confirmLogoutKey = 'confirm_logout';
 
   static Future<String?> getSessionEmail() async {
     final prefs = await SharedPreferences.getInstance();
@@ -30,6 +33,36 @@ abstract final class LocalStore {
   static Future<void> clearSession() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_sessionEmailKey);
+  }
+
+  static Future<String> getThemeModeName() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_themeModeKey) ?? 'system';
+  }
+
+  static Future<void> saveThemeModeName(String value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_themeModeKey, value);
+  }
+
+  static Future<String> getTextSizeName() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_textSizeKey) ?? 'standard';
+  }
+
+  static Future<void> saveTextSizeName(String value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_textSizeKey, value);
+  }
+
+  static Future<bool> getConfirmLogout() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_confirmLogoutKey) ?? false;
+  }
+
+  static Future<void> saveConfirmLogout(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_confirmLogoutKey, value);
   }
 
   static Future<List<AppUser>> getRegisteredUsers() async {
@@ -78,6 +111,52 @@ abstract final class LocalStore {
       _usersKey,
       jsonEncode(users.map((item) => item.toJson()).toList()),
     );
+  }
+
+  static Future<bool> updateUserProfile({
+    required String currentEmail,
+    required String name,
+    required String email,
+  }) async {
+    final normalizedCurrent = currentEmail.trim().toLowerCase();
+    final trimmedName = name.trim();
+    final normalizedEmail = email.trim().toLowerCase();
+    if (trimmedName.length < 2 || normalizedEmail.isEmpty) {
+      return false;
+    }
+
+    final users = await getRegisteredUsers();
+    final targetIndex = users.indexWhere(
+      (user) => user.email.trim().toLowerCase() == normalizedCurrent,
+    );
+    for (var index = 0; index < users.length; index++) {
+      if (index == targetIndex) {
+        continue;
+      }
+      if (users[index].email.trim().toLowerCase() == normalizedEmail) {
+        return false;
+      }
+    }
+
+    final existing = targetIndex >= 0 ? users[targetIndex] : null;
+    final updated = AppUser(
+      name: trimmedName,
+      email: normalizedEmail,
+      passwordHash: existing?.passwordHash ?? '',
+    );
+    if (targetIndex >= 0) {
+      users[targetIndex] = updated;
+    } else {
+      users.add(updated);
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _usersKey,
+      jsonEncode(users.map((item) => item.toJson()).toList()),
+    );
+    await saveSessionEmail(normalizedEmail);
+    return true;
   }
 
   static Future<List<String>> _getStoredTopicIds(String key) async {

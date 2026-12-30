@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/app_user.dart';
 import '../models/quiz_result_record.dart';
 import '../models/refund_category.dart';
+import '../services/app_settings.dart';
 import '../services/content_repository.dart';
 import '../services/local_store.dart';
 import '../theme/app_spacing.dart';
@@ -10,6 +11,8 @@ import '../utils/user_display.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_card.dart';
 import '../widgets/app_section_header.dart';
+import 'app_info_screen.dart';
+import 'edit_profile_screen.dart';
 
 class ProfileTab extends StatefulWidget {
   const ProfileTab({
@@ -17,11 +20,13 @@ class ProfileTab extends StatefulWidget {
     required this.user,
     required this.sessionEmail,
     required this.onLogout,
+    this.onProfileUpdated,
   });
 
   final AppUser? user;
   final String? sessionEmail;
   final VoidCallback onLogout;
+  final VoidCallback? onProfileUpdated;
 
   @override
   State<ProfileTab> createState() => _ProfileTabState();
@@ -91,10 +96,35 @@ class _ProfileTabState extends State<ProfileTab> {
     }
   }
 
+  Future<void> _openEditProfile() async {
+    final updated = await Navigator.of(context).push<AppUser>(
+      MaterialPageRoute<AppUser>(
+        builder: (_) => EditProfileScreen(
+          user: widget.user,
+          sessionEmail: widget.sessionEmail,
+        ),
+      ),
+    );
+    if (updated == null || !mounted) {
+      return;
+    }
+    widget.onProfileUpdated?.call();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('Profile updated')));
+  }
+
+  void _openAppInfo() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => const AppInfoScreen()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final settings = AppSettingsScope.of(context);
     final user = widget.user;
     final sessionEmail = widget.sessionEmail;
     final name = user?.name.trim().isNotEmpty == true
@@ -155,6 +185,14 @@ class _ProfileTabState extends State<ProfileTab> {
                     ],
                   ),
                 ),
+                const SizedBox(height: AppSpacing.md),
+                AppButton(
+                  key: const ValueKey('edit-profile-button'),
+                  label: 'Edit profile',
+                  icon: Icons.edit_outlined,
+                  variant: AppButtonVariant.secondary,
+                  onPressed: _openEditProfile,
+                ),
                 const SizedBox(height: AppSpacing.lg),
                 const AppSectionHeader(
                   title: 'Account summary',
@@ -185,6 +223,125 @@ class _ProfileTabState extends State<ProfileTab> {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 _buildProgress(context),
+                const SizedBox(height: AppSpacing.lg),
+                const AppSectionHeader(
+                  title: 'Theme',
+                  subtitle: 'Choose how Refundia looks on this device',
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppCard(
+                  key: const ValueKey('theme-settings-card'),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Appearance', style: textTheme.titleSmall),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        'Follow your device or pick a light or dark theme.',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<ThemeMode>(
+                          key: const ValueKey('theme-mode-selector'),
+                          segments: const [
+                            ButtonSegment(
+                              value: ThemeMode.system,
+                              label: Text('System'),
+                            ),
+                            ButtonSegment(
+                              value: ThemeMode.light,
+                              label: Text('Light'),
+                            ),
+                            ButtonSegment(
+                              value: ThemeMode.dark,
+                              label: Text('Dark'),
+                            ),
+                          ],
+                          selected: {settings.themeMode},
+                          onSelectionChanged: (selection) {
+                            if (selection.isNotEmpty) {
+                              settings.setThemeMode(selection.first);
+                            }
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                const AppSectionHeader(
+                  title: 'Preferences',
+                  subtitle: 'Saved locally for this app',
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppCard(
+                  key: const ValueKey('preferences-card'),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Text size', style: textTheme.titleSmall),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        'Make reading lessons and questions easier.',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<AppTextSize>(
+                          key: const ValueKey('text-size-selector'),
+                          segments: const [
+                            ButtonSegment(
+                              value: AppTextSize.standard,
+                              label: Text('Standard'),
+                            ),
+                            ButtonSegment(
+                              value: AppTextSize.large,
+                              label: Text('Large'),
+                            ),
+                          ],
+                          selected: {settings.textSize},
+                          onSelectionChanged: (selection) {
+                            if (selection.isNotEmpty) {
+                              settings.setTextSize(selection.first);
+                            }
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      const Divider(),
+                      SwitchListTile(
+                        key: const ValueKey('confirm-logout-switch'),
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Confirm before logout'),
+                        subtitle: const Text(
+                          'Ask for confirmation before clearing your local session.',
+                        ),
+                        value: settings.confirmLogout,
+                        onChanged: settings.setConfirmLogout,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                const AppSectionHeader(
+                  title: 'Application',
+                  subtitle: 'About Refundia and your on-device data',
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppButton(
+                  key: const ValueKey('app-info-button'),
+                  label: 'Application information',
+                  icon: Icons.info_outline_rounded,
+                  variant: AppButtonVariant.secondary,
+                  onPressed: _openAppInfo,
+                ),
                 const SizedBox(height: AppSpacing.lg),
                 AppButton(
                   label: 'Logout',

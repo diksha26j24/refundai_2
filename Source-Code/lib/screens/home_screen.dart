@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/app_user.dart';
 import '../routes/app_routes.dart';
+import '../services/app_settings.dart';
 import '../services/local_store.dart';
 import 'dashboard_tab.dart';
 import 'learn_tab.dart';
@@ -40,6 +41,31 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _logout() async {
+    final settings = AppSettingsScope.of(context);
+    if (settings.confirmLogout) {
+      final shouldLogout = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Log out?'),
+          content: const Text('Your saved progress stays on this device.'),
+          actions: [
+            TextButton(
+              key: const ValueKey('cancel-logout-button'),
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              key: const ValueKey('confirm-logout-button'),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Log out'),
+            ),
+          ],
+        ),
+      );
+      if (shouldLogout != true || !mounted) {
+        return;
+      }
+    }
     await LocalStore.clearSession();
     if (!mounted) {
       return;
@@ -81,6 +107,7 @@ class _HomeScreenState extends State<HomeScreen> {
               user: _user,
               sessionEmail: _sessionEmail,
               onLogout: _logout,
+              onProfileUpdated: _loadProfile,
             ),
         },
       ),
