@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [a5831fc] - 2026-12-30 18:59:20 IST
+
+- **Progression**: `4b443cb` --> `23c4e7e` --> `a5831fc`
+- **Old Commit Hash**: `4b443cb` (changelog commit: `23c4e7e`)
+- **New Commit Hash**: `a5831fc`
+- **Timestamp (IST)**: `2026-12-30 18:59:20 IST`
+- **Commit Message**: `test: add end-to-end learner journey flow`
+
+### Progression Summary
+Added an end-to-end learner journey widget/integration test covering fresh launch, registration, dashboard, categories, search, bookmarks, quiz completion and result, profile progress history, profile navigation, logout, and login.
+Verified bookmarks, completed topic progress, saved quiz results, and session state persist through navigation and after re-login.
+Corrected the new test's login-screen assertion; final results are 1/1 journey flow passing and 91/91 total tests passing, with flutter analyze clean and debug x64 APK built.
+No application code was changed in this step.
+
+### Keylogger Report
+Only the labelled synthetic sample log is tracked; no real keystroke data was added.
+Real local keylogger logs remain ignored and were not read or committed.
+No keylogger source was executed or compiled for this commit.
+Changes were derived from the widget test run and code review, not keylogger data.
+
+---
+
 ## [4b443cb] - 2026-12-30 18:55:05 IST
 
 - **Progression**: `2404ee4` --> `b6c9c7c` --> `4b443cb`
