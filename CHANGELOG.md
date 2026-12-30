@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f78c1dc] - 2026-12-30 14:53:25 IST
+
+- **Progression**: `3374d86` --> `0ceb0b0` --> `f78c1dc`
+- **Old Commit Hash**: `3374d86` (changelog commit: `0ceb0b0`)
+- **New Commit Hash**: `f78c1dc`
+- **Timestamp (IST)**: `2026-12-30 14:53:25 IST`
+- **Commit Message**: `feat: add topic explanations and practical examples`
+
+### Progression Summary
+Expanded all locally stored refund topics with structured explanation headings and practical examples.
+Updated topic screens with readable sections, overview, key points, and offline availability labels.
+Added previous and next topic navigation plus the return-to-categories flow.
+Added content and widget tests covering sections, examples, offline labels, and topic navigation.
+
+### Keylogger Report
+Only the labelled synthetic sample log is tracked; no real keystroke data was added.
+Real local keylogger logs remain ignored and were not read or committed.
+No keylogger source was executed or compiled for this commit.
+
+---
+
 ## [3374d86] - 2026-12-30 14:47:20 IST
 
 - **Progression**: `6a992a2` --> `7a7771c` --> `3374d86`
