@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [9d4a45b] - 2026-12-30 15:08:09 IST
+
+- **Progression**: `cdf2f78` --> `7504c55` --> `9d4a45b`
+- **Old Commit Hash**: `cdf2f78` (changelog commit: `7504c55`)
+- **New Commit Hash**: `9d4a45b`
+- **Timestamp (IST)**: `2026-12-30 15:08:09 IST`
+- **Commit Message**: `feat: add locally persisted topic bookmarks`
+
+### Progression Summary
+Implemented locally persisted topic bookmarks with add, remove, and offline retrieval support.
+Added a Saved tab showing bookmarked topics with reopen and remove actions plus an empty-state browse shortcut.
+Connected bookmark toggling to topic details, bottom navigation, and state refresh on return.
+Added unit and widget tests covering bookmark persistence, restart recovery, Saved list actions, and removal.
+
+### Keylogger Report
+Only the labelled synthetic sample log is tracked; no real keystroke data was added.
+Real local keylogger logs remain ignored and were not read or committed.
+No keylogger source was executed or compiled for this commit.
+
+---
+
 ## [cdf2f78] - 2026-12-30 15:02:05 IST
 
 - **Progression**: `f78c1dc` --> `26d3970` --> `cdf2f78`
