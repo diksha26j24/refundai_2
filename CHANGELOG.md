@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4b443cb] - 2026-12-30 18:55:05 IST
+
+- **Progression**: `2404ee4` --> `b6c9c7c` --> `4b443cb`
+- **Old Commit Hash**: `2404ee4` (changelog commit: `b6c9c7c`)
+- **New Commit Hash**: `4b443cb`
+- **Timestamp (IST)**: `2026-12-30 18:55:05 IST`
+- **Commit Message**: `test: add unit tests for core app logic`
+
+### Progression Summary
+Added dedicated unit tests for name, email, and password validation, content search matching, quiz scoring and navigation, bookmark storage, completed-topic progress, and local storage persistence.
+Tightened email validation to reject malformed dot placements and trailing domains, and made quiz question and quiz result JSON parsing handle wrong field types without throwing.
+Verified 37 passing unit tests and 90 passing tests overall, with flutter analyze clean and a debug x64 APK build succeeding.
+No new user-facing features were added beyond validation and parser hardening.
+
+### Keylogger Report
+Only the labelled synthetic sample log is tracked; no real keystroke data was added.
+Real local keylogger logs remain ignored and were not read or committed.
+No keylogger source was executed or compiled for this commit.
+Changes were derived from the unit test runs and code review, not keylogger data.
+
+---
+
 ## [2404ee4] - 2026-12-30 18:45:29 IST
 
 - **Progression**: `1a9778f` --> `8bc6663` --> `2404ee4`
