@@ -420,9 +420,13 @@ class _ExplanationCard extends StatelessWidget {
                         color: accentColor,
                       ),
                       const SizedBox(width: AppSpacing.xs + 2),
-                      Text(
-                        'Practical example',
-                        style: textTheme.labelMedium?.copyWith(color: accentColor),
+                      Flexible(
+                        child: Text(
+                          'Practical example',
+                          style: textTheme.labelMedium?.copyWith(
+                            color: accentColor,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -469,10 +473,12 @@ class _MetaChip extends StatelessWidget {
         children: [
           Icon(icon, size: 14, color: colors.onSurfaceVariant),
           const SizedBox(width: AppSpacing.xs + 2),
-          Text(
-            label,
-            style: textTheme.labelSmall?.copyWith(
-              color: colors.onSurfaceVariant,
+          Flexible(
+            child: Text(
+              label,
+              style: textTheme.labelSmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
             ),
           ),
         ],

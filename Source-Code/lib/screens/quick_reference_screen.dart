@@ -423,10 +423,12 @@ class _ReferenceCardTile extends StatelessWidget {
                 const SizedBox(height: AppSpacing.sm),
                 Row(
                   children: [
-                    Text(
-                      'Open card',
-                      style: textTheme.labelMedium?.copyWith(
-                        color: colors.primary,
+                    Expanded(
+                      child: Text(
+                        'Open card',
+                        style: textTheme.labelMedium?.copyWith(
+                          color: colors.primary,
+                        ),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.xs),

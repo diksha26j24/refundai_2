@@ -55,6 +55,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<void> _save() async {
+    if (_isSaving) {
+      return;
+    }
     FocusScope.of(context).unfocus();
     setState(() => _errorMessage = null);
 

@@ -25,6 +25,8 @@ class DashboardTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = displayNameFor(user, sessionEmail);
     final topicCount = refundFeatures.length.toString();
+    final textScale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
+    final featureCardHeight = 204 + 56 * (textScale - 1);
 
     return SingleChildScrollView(
       padding: AppSpacing.screenPadding,
@@ -103,7 +105,7 @@ class DashboardTab extends StatelessWidget {
                       crossAxisCount: columns,
                       crossAxisSpacing: AppSpacing.sm + 4,
                       mainAxisSpacing: AppSpacing.sm + 4,
-                      mainAxisExtent: 204,
+                      mainAxisExtent: featureCardHeight,
                     ),
                     itemBuilder: (context, index) {
                       return _FeatureCard(feature: refundFeatures[index]);
@@ -168,10 +170,12 @@ class _QuickReferenceCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.sm),
                 Row(
                   children: [
-                    Text(
-                      'Open quick reference',
-                      style: textTheme.labelMedium?.copyWith(
-                        color: colors.primary,
+                    Expanded(
+                      child: Text(
+                        'Open quick reference',
+                        style: textTheme.labelMedium?.copyWith(
+                          color: colors.primary,
+                        ),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.xs),

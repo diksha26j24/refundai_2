@@ -328,10 +328,12 @@ class _QuizTabState extends State<QuizTab> {
                 color: colors.onSurfaceVariant,
               ),
               const SizedBox(width: AppSpacing.xs),
-              Text(
-                'No internet connection needed.',
-                style: textTheme.labelSmall?.copyWith(
-                  color: colors.onSurfaceVariant,
+              Flexible(
+                child: Text(
+                  'No internet connection needed.',
+                  style: textTheme.labelSmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
               ),
             ],
@@ -355,6 +357,7 @@ class _QuizTabState extends State<QuizTab> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
+                flex: 2,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -371,20 +374,24 @@ class _QuizTabState extends State<QuizTab> {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm + 2,
-                  vertical: AppSpacing.xs + 2,
-                ),
-                decoration: BoxDecoration(
-                  color: colors.primaryContainer,
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                ),
-                child: Text(
-                  '${session.answeredCount}/${session.totalQuestions} answered',
-                  key: const ValueKey('quiz-answered-progress'),
-                  style: textTheme.labelMedium?.copyWith(
-                    color: colors.onPrimaryContainer,
+              Flexible(
+                flex: 1,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm + 2,
+                    vertical: AppSpacing.xs + 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colors.primaryContainer,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
+                  child: Text(
+                    '${session.answeredCount}/${session.totalQuestions} answered',
+                    key: const ValueKey('quiz-answered-progress'),
+                    textAlign: TextAlign.center,
+                    style: textTheme.labelMedium?.copyWith(
+                      color: colors.onPrimaryContainer,
+                    ),
                   ),
                 ),
               ),

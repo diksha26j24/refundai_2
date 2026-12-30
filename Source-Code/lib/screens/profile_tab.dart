@@ -380,7 +380,7 @@ class _ProfileTabState extends State<ProfileTab> {
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
             SizedBox(width: AppSpacing.md),
-            Text('Loading progress...'),
+            Expanded(child: Text('Loading progress...')),
           ],
         ),
       );
@@ -458,14 +458,17 @@ class _ProfileTabState extends State<ProfileTab> {
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
-              Row(
+              Wrap(
+                spacing: AppSpacing.md,
+                runSpacing: AppSpacing.xs,
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
                     '$percentage% complete',
                     key: const ValueKey('topic-progress-percentage'),
                     style: textTheme.labelLarge,
                   ),
-                  const Spacer(),
                   Text(
                     '$completedCount / $_totalTopics topics',
                     style: textTheme.bodySmall?.copyWith(

@@ -35,6 +35,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Future<void> _register() async {
+    if (_isLoading) {
+      return;
+    }
     FocusScope.of(context).unfocus();
     setState(() => _errorMessage = null);
 

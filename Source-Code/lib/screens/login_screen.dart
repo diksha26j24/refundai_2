@@ -32,6 +32,9 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _login() async {
+    if (_isLoading) {
+      return;
+    }
     FocusScope.of(context).unfocus();
     setState(() => _errorMessage = null);
 
@@ -94,16 +97,18 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        decoration: BoxDecoration(
-                          color: colors.primaryContainer,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.receipt_long,
-                          size: 40,
-                          color: colors.onPrimaryContainer,
+                      Center(
+                        child: Container(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          decoration: BoxDecoration(
+                            color: colors.primaryContainer,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.receipt_long,
+                            size: 40,
+                            color: colors.onPrimaryContainer,
+                          ),
                         ),
                       ),
                       const SizedBox(height: AppSpacing.md),
