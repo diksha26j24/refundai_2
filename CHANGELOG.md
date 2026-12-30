@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [3374d86] - 2026-12-30 14:47:20 IST
+
+- **Progression**: `6a992a2` --> `7a7771c` --> `3374d86`
+- **Old Commit Hash**: `6a992a2` (changelog commit: `7a7771c`)
+- **New Commit Hash**: `3374d86`
+- **Timestamp (IST)**: `2026-12-30 14:47:20 IST`
+- **Commit Message**: `feat: add refund awareness categories and topics`
+
+### Progression Summary
+Added four locally stored refund awareness categories with icons and ten topics.
+Built a selectable category browser with topic cards and detailed offline reading screens.
+Connected category selection and topic navigation inside the Learn tab and dashboard flow.
+Added content repository and widget tests for local assets, categories, topic switching, and navigation.
+
+### Keylogger Report
+Only the labelled synthetic sample log is tracked; no real keystroke data was added.
+Real local keylogger logs remain ignored and were not read or committed.
+No keylogger source was executed or compiled for this commit.
+
+---
+
 ## [6a992a2] - 2026-12-30 14:34:03 IST
 
 - **Progression**: `229af4b` --> `33c9ddd` --> `6a992a2`
