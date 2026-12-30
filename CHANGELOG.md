@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [cdf2f78] - 2026-12-30 15:02:05 IST
+
+- **Progression**: `f78c1dc` --> `26d3970` --> `cdf2f78`
+- **Old Commit Hash**: `f78c1dc` (changelog commit: `26d3970`)
+- **New Commit Hash**: `cdf2f78`
+- **Timestamp (IST)**: `2026-12-30 15:02:05 IST`
+- **Commit Message**: `feat: add offline refund topic search`
+
+### Progression Summary
+Added offline topic search across local categories, explanations, examples, and key points.
+Implemented case-insensitive multi-term matching with selectable result cards and topic navigation.
+Added clear-search controls, preserved queries on return, and clear no-result messaging.
+Added search unit and widget tests for case-insensitive matching, navigation, clearing, and empty results.
+
+### Keylogger Report
+Only the labelled synthetic sample log is tracked; no real keystroke data was added.
+Real local keylogger logs remain ignored and were not read or committed.
+No keylogger source was executed or compiled for this commit.
+
+---
+
 ## [f78c1dc] - 2026-12-30 14:53:25 IST
 
 - **Progression**: `3374d86` --> `0ceb0b0` --> `f78c1dc`
